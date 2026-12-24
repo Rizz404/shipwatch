@@ -139,3 +139,5 @@ func main() {
 		log.Fatal(err)
 	}
 }
+
+// CI skip pilot: a code change next to a document must run everything.
