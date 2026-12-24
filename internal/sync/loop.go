@@ -8,8 +8,8 @@ import (
 
 const (
 	pollEvery    = 2 * time.Minute
-	statusEvery  = time.Minute
-	refreshEvery = 5 * time.Second // one release sends dozens of job events
+	statusEvery  = 10 * time.Second // a local file, so reading it often is free
+	refreshEvery = 5 * time.Second  // one release sends dozens of job events
 )
 
 // Refresh asks for one repository to be loaded soon. It never blocks.

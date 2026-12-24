@@ -11,9 +11,11 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
+	"github.com/Rizz404/shipwatch/internal/notify"
 	"github.com/Rizz404/shipwatch/internal/web"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -59,12 +61,34 @@ func serve(ctx context.Context) error {
 		log.Print("login is turned off: SHIPWATCH_ADMIN_HASH and SHIPWATCH_TOTP_SECRET are not both set")
 	}
 	app := &web.Server{Store: st, Auth: auth, Trusted: trusted, Targets: syncer.Targets, Now: time.Now}
+	if secret := os.Getenv("SHIPWATCH_WEBHOOK_SECRET"); secret != "" {
+		app.Webhook = web.Webhook(secret, syncer.Targets, syncer.Refresh)
+	}
 
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		syncer.Run(ctx, nil)
-	}()
+	enabled, err := notify.Types(os.Getenv("SHIPWATCH_NOTIFY"))
+	if err != nil {
+		return err
+	}
+	// Without a bot nothing is recorded, so adding one later sends nothing old.
+	var sender *notify.Telegram
+	if token, chat := os.Getenv("SHIPWATCH_TELEGRAM_TOKEN"), os.Getenv("SHIPWATCH_TELEGRAM_CHAT_ID"); token != "" && chat != "" {
+		sender = notify.NewTelegram(token, chat)
+	}
+
+	changed := make(chan struct{}, 1)
+	var wait sync.WaitGroup
+	wait.Go(func() {
+		syncer.Run(ctx, func() {
+			select {
+			case changed <- struct{}{}:
+			default:
+			}
+		})
+	})
+	if sender != nil {
+		n := &notify.Notifier{Store: st, Enabled: enabled, Now: time.Now, URL: env("SHIPWATCH_PUBLIC_URL", "https://shipwatch.nexlabs.cloud")}
+		wait.Go(func() { n.Run(ctx, changed, sender, log.Printf) })
+	}
 
 	srv := &http.Server{Addr: env("SHIPWATCH_ADDR", "127.0.0.1:8080"), Handler: app.Handler(),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 2 * time.Minute}
@@ -78,7 +102,7 @@ func serve(ctx context.Context) error {
 	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
-	<-done
+	wait.Wait() // before the database closes
 	return nil
 }
 

@@ -44,10 +44,10 @@ Load data from GitHub and work out release states. No pages yet.
 
 ### M3: Deploy
 
-- [ ] Status exporter with tests in `platform-infra`, installed by `install-cd.yaml`
-- [ ] Dockerfile, Compose files, and server registration
-- [ ] Domain, TLS, and first release through staging
-- [ ] Monitor for `/healthz/data` in uptime-monitor
+- [x] Status exporter with tests in `platform-infra`, installed by `install-cd.yaml`
+- [x] Dockerfile, Compose files, and server registration
+- [x] Domain, TLS, and first release through staging
+- [x] Monitor for `/healthz/data` in uptime-monitor
 
 **Covers:** X4.
 **Done when:** the production version shown for all four server applications matches `active.json`, and stopping the exporter turns them Unknown within 6 minutes.
@@ -56,9 +56,9 @@ Deploying before notifications and design is deliberate. Real data shows early w
 
 ### M4: React
 
-- [ ] Webhook endpoint, and webhooks in the five applications
-- [ ] Outbox and Telegram sender
-- [ ] Notification types that can be turned off
+- [x] Webhook endpoint, and webhooks in the five applications
+- [x] Outbox and Telegram sender
+- [x] Notification types that can be turned off
 
 **Covers:** N1–N7, X1, X2.
 **Done when:** a real release appears within 30 seconds, turning off a webhook still updates within 3 minutes, a restart repeats no message, and a simulated held release sends exactly one.

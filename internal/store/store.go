@@ -287,6 +287,46 @@ func (s *Store) SetMeta(key string, v any) error {
 	return err
 }
 
+// Message is one notification in the outbox.
+type Message struct {
+	Key, Text string
+	Attempts  int
+}
+
+// Enqueue records an event once: a key that exists is left alone.
+func (s *Store) Enqueue(key, text string, now time.Time) error {
+	_, err := s.db.Exec(`INSERT OR IGNORE INTO outbox (key, text, created) VALUES (?, ?, ?)`, key, text, now.Unix())
+	return err
+}
+
+// Waiting lists unsent messages whose retry time has come, oldest first.
+func (s *Store) Waiting(now time.Time) ([]Message, error) {
+	rows, err := s.db.Query(`SELECT key, text, attempts FROM outbox WHERE sent IS NULL AND next <= ? ORDER BY created, key LIMIT 20`, now.Unix())
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Message
+	for rows.Next() {
+		var m Message
+		if err := rows.Scan(&m.Key, &m.Text, &m.Attempts); err != nil {
+			return nil, err
+		}
+		out = append(out, m)
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) Sent(key string, now time.Time) error {
+	_, err := s.db.Exec(`UPDATE outbox SET sent = ? WHERE key = ?`, now.Unix(), key)
+	return err
+}
+
+func (s *Store) Delayed(key string, next time.Time) error {
+	_, err := s.db.Exec(`UPDATE outbox SET attempts = attempts + 1, next = ? WHERE key = ?`, next.Unix(), key)
+	return err
+}
+
 // Prune keeps 90 days of runs and drops cached answers that are no longer requested.
 func (s *Store) Prune(now time.Time) error {
 	_, err := s.db.Exec(`DELETE FROM runs WHERE created < ?; DELETE FROM http_cache WHERE used < ?; DELETE FROM outbox WHERE created < ?`,
