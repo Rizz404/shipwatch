@@ -220,3 +220,36 @@ func TestPruneKeeps90Days(t *testing.T) {
 		t.Fatal(runs)
 	}
 }
+
+func TestCommitWithoutRelease(t *testing.T) {
+	attempt, jobs := 1, `{"jobs":[{"name":"Backend / Go CI","conclusion":"skipped"},{"name":"Delivery","status":"completed","conclusion":"skipped"}]}`
+	base := fake(t)
+	s := syncer(t, func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/web-shop/actions/runs"):
+			fmt.Fprintf(w, `{"workflow_runs":[{"id":7,"path":".github/workflows/ci.yaml","event":"push","head_branch":"main","head_sha":"%s",
+				"status":"completed","conclusion":"success","run_number":3,"run_attempt":%d,"workflow_id":1,"created_at":"2026-12-23T23:00:00Z","updated_at":"2026-12-23T23:05:00Z"}]}`, mainSHA, attempt)
+		case strings.HasSuffix(r.URL.Path, "/web-shop/actions/runs/7/jobs"):
+			fmt.Fprint(w, jobs)
+		default:
+			base(w, r)
+		}
+	})
+	s.StatusFile = writeStatus(t, strings.ReplaceAll(status(now.Add(-time.Minute)), mainSHA, liveSHA))
+	state := func() (release.State, store.Run) {
+		if err := s.All(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		shop, _, _ := s.Store.Repo(store.Owner, "web-shop")
+		runs, _ := s.Store.Runs(store.Owner, "web-shop", now.AddDate(0, 0, -90))
+		return shop.State(runs, now), runs[0]
+	}
+	if got, run := state(); got != release.UpToDate || !run.NoDelivery {
+		t.Fatal(got, run)
+	}
+	// "Re-run all jobs" delivers the same commit, so the flag must not survive.
+	attempt, jobs = 2, `{"jobs":[{"name":"Delivery / production / Deploy or recover","conclusion":"success"}]}`
+	if got, run := state(); got != release.Behind || run.NoDelivery {
+		t.Fatal(got, run)
+	}
+}

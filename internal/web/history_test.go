@@ -15,7 +15,10 @@ func TestHistory(t *testing.T) {
 		return store.Run{Created: at, Started: at, Run: release.Run{Event: event, Branch: "main", Status: "completed",
 			Conclusion: conclusion, Attempt: attempt, Updated: at.Add(time.Duration(seconds) * time.Second)}}
 	}
+	noDelivery := run(0, 5, 1, "push", "success")
+	noDelivery.NoDelivery = true
 	h := history("app", []store.Run{
+		noDelivery,
 		run(0, 60, 1, "push", "success"),
 		run(1, 120, 2, "push", "success"),
 		run(2, 600, 1, "schedule", "failure"),
@@ -46,5 +49,20 @@ func TestHistory(t *testing.T) {
 		if got := duration(d); got != want {
 			t.Error(got, want)
 		}
+	}
+}
+
+func TestCommitWithoutReleaseIsExplained(t *testing.T) {
+	seen := release.Version{Seen: now}
+	r := store.Repo{Name: "app", Kind: release.Server, SyncedAt: now, Main: seen, Production: store.Target{Version: seen}}
+	r.Main.SHA, r.Production.SHA = "bbbbbbbbbb", "aaaaaaaaaa"
+	run := store.Run{URL: "run-url", Run: release.Run{Path: release.ReleaseWorkflow, Event: "push", Branch: "main", SHA: r.Main.SHA,
+		Status: "completed", Conclusion: "success", Updated: now, NoDelivery: true}}
+	v := repoView(r, []store.Run{run}, nil, now)
+	if v.State != string(release.UpToDate) || v.Attention || v.StateURL != "run-url" || v.Reason != "The latest commit does not affect the application" {
+		t.Fatalf("%+v", v)
+	}
+	if last := v.Route[len(v.Route)-1]; last.Word != "up to date" || v.Route[1].Word != "not needed" {
+		t.Fatalf("%+v", v.Route)
 	}
 }

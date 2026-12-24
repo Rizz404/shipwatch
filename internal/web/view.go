@@ -148,6 +148,10 @@ func stateRun(state release.State, main string, runs []store.Run) (store.Run, bo
 		}
 		releases := r.Path == release.ReleaseWorkflow && r.Event == "push" || r.Path == release.PromoteWorkflow
 		switch state {
+		case release.UpToDate:
+			if releases && r.SHA == main && r.NoDelivery {
+				return r, true
+			}
 		case release.Releasing:
 			if releases && r.SHA == main && !r.Done() {
 				return r, true
@@ -247,7 +251,11 @@ func repoView(r store.Repo, runs []store.Run, tags []sync.Tag, now time.Time) Re
 		case release.Unknown:
 			v.Reason = unknownReason(r, now)
 		case release.UpToDate:
-			v.Reason, v.StateURL = "Production runs main", v.Live.URL
+			if r.Live().SHA == r.Main.SHA {
+				v.Reason, v.StateURL = "Production runs main", v.Live.URL
+			} else {
+				v.Reason = "The latest commit does not affect the application"
+			}
 		case release.Releasing:
 			v.Reason = "A release is running"
 			if run.Job != "" {

@@ -33,6 +33,9 @@ func route(state release.State, server bool, main, live Commit, behind string) [
 	case release.UpToDate:
 		staging.Word, staging.Class = "passed", "done"
 		to.Word, to.Class = "runs main", "done"
+		if main.Short != live.Short { // the newest commit did not need a release
+			staging.Word, to.Word = "not needed", "up to date"
+		}
 	case release.Held:
 		staging.Word, staging.Class = "passed", "done"
 	case release.Releasing:
