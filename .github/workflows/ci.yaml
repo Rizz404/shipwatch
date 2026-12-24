@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: Rizz404/platform-workflows/.github/workflows/pr-plan.yaml@e46bcef2fe4f3cd099d37bb0acf90fe393e66088 # v0.10.0-rc.1
+    uses: Rizz404/platform-workflows/.github/workflows/pr-plan.yaml@e46bcef2fe4f3cd099d37bb0acf90fe393e66088 # v0.10.0
     with:
       force-full: false
       fast-paths: '["[A-Z]+\\.md","docs/[^/]+\\.md"]'
@@ -31,7 +31,7 @@ jobs:
     name: Backend
     needs: plan
     if: ${{ !cancelled() }}
-    uses: Rizz404/platform-workflows/.github/workflows/ci-go.yaml@e46bcef2fe4f3cd099d37bb0acf90fe393e66088 # v0.10.0-rc.1
+    uses: Rizz404/platform-workflows/.github/workflows/ci-go.yaml@e46bcef2fe4f3cd099d37bb0acf90fe393e66088 # v0.10.0
     with:
       skip: ${{ needs.plan.result == 'success' && needs.plan.outputs.app-changed == 'false' }}
       go-version: "1.27.5"
@@ -42,7 +42,7 @@ jobs:
     if: ${{ !cancelled() }}
     permissions:
       contents: read
-    uses: Rizz404/platform-workflows/.github/workflows/source-security.yaml@e46bcef2fe4f3cd099d37bb0acf90fe393e66088 # v0.10.0-rc.1
+    uses: Rizz404/platform-workflows/.github/workflows/source-security.yaml@e46bcef2fe4f3cd099d37bb0acf90fe393e66088 # v0.10.0
     with:
       secrets-only: ${{ needs.plan.result == 'success' && needs.plan.outputs.app-changed == 'false' }}
 
@@ -57,7 +57,7 @@ jobs:
       contents: read
       id-token: write
       attestations: write
-    uses: Rizz404/platform-workflows/.github/workflows/container-release.yaml@e46bcef2fe4f3cd099d37bb0acf90fe393e66088 # v0.10.0-rc.1
+    uses: Rizz404/platform-workflows/.github/workflows/container-release.yaml@e46bcef2fe4f3cd099d37bb0acf90fe393e66088 # v0.10.0
     with:
       registry-username: ${{ vars.DOCKERHUB_USERNAME }}
       image-name: docker.io/rizz404/shipwatch
@@ -74,7 +74,7 @@ jobs:
     needs: [plan, backend, source-security, container]
     if: ${{ always() }}
     permissions: {}
-    uses: Rizz404/platform-workflows/.github/workflows/ci-gate.yaml@e46bcef2fe4f3cd099d37bb0acf90fe393e66088 # v0.10.0-rc.1
+    uses: Rizz404/platform-workflows/.github/workflows/ci-gate.yaml@e46bcef2fe4f3cd099d37bb0acf90fe393e66088 # v0.10.0
     with:
       language-results: '["${{ needs.backend.result }}"]'
       security-result: ${{ needs.source-security.result }}
@@ -97,7 +97,7 @@ jobs:
       actions: read
       attestations: read
       id-token: write
-    uses: Rizz404/platform-workflows/.github/workflows/delivery.yaml@e46bcef2fe4f3cd099d37bb0acf90fe393e66088 # v0.10.0-rc.1
+    uses: Rizz404/platform-workflows/.github/workflows/delivery.yaml@e46bcef2fe4f3cd099d37bb0acf90fe393e66088 # v0.10.0
     with:
       policy: automatic
       metadata: ${{ needs.container.outputs.metadata }}
