@@ -111,6 +111,8 @@ A new event is written to `outbox` with a key such as `held:lrc-translate:<commi
 
 A crash between sending and saving can cause one repeated message. That is preferred over losing one.
 
+The bot reads commands with long polling, so it needs no public route. Replies are built from the same views as the pages. Only the configured chat is answered.
+
 ## Web
 
 Pages are rendered on the server. htmx reloads the changing part every 15 seconds, and a link pauses it. Charts are SVG made on the server, without a chart library. All assets are embedded in the binary, and the style sheet address changes with its content.

@@ -60,7 +60,8 @@ func serve(ctx context.Context) error {
 	if auth == nil {
 		log.Print("login is turned off: SHIPWATCH_ADMIN_HASH and SHIPWATCH_TOTP_SECRET are not both set")
 	}
-	app := &web.Server{Store: st, Auth: auth, Trusted: trusted, Targets: syncer.Targets, Now: time.Now}
+	publicURL := env("SHIPWATCH_PUBLIC_URL", "https://shipwatch.nexlabs.cloud")
+	app := &web.Server{Store: st, Auth: auth, Trusted: trusted, Targets: syncer.Targets, Now: time.Now, URL: publicURL}
 	if secret := os.Getenv("SHIPWATCH_WEBHOOK_SECRET"); secret != "" {
 		app.Webhook = web.Webhook(secret, syncer.Targets, syncer.Refresh)
 	}
@@ -86,8 +87,9 @@ func serve(ctx context.Context) error {
 		})
 	})
 	if sender != nil {
-		n := &notify.Notifier{Store: st, Enabled: enabled, Now: time.Now, URL: env("SHIPWATCH_PUBLIC_URL", "https://shipwatch.nexlabs.cloud")}
+		n := &notify.Notifier{Store: st, Enabled: enabled, Now: time.Now, URL: publicURL}
 		wait.Go(func() { n.Run(ctx, changed, sender, log.Printf) })
+		wait.Go(func() { sender.Listen(ctx, app.Answer, log.Printf) })
 	}
 
 	srv := &http.Server{Addr: env("SHIPWATCH_ADDR", "127.0.0.1:8080"), Handler: app.Handler(),

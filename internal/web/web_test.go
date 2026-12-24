@@ -106,6 +106,18 @@ func (f fixture) login(t *testing.T) *http.Cookie {
 var publicRoutes = []string{"/", "/repos/open-app", "/repos/zzz-hidden-app", "/repos/" + sync.PlatformRepo, "/repos/nothing",
 	"/pulls", "/pulls?author=dependabot", "/history", "/?live=off", "/alerts", "/staging", "/login", "/healthz", "/healthz/data", "/nope", "/static/app.css"}
 
+func TestBotAnswersEscapeOutsideText(t *testing.T) {
+	f := newFixture(t)
+	f.URL = "https://pages.example"
+	for command, want := range map[string]string{"status": "open-app", "prs": "pull &lt;script&gt;", "alerts": "CVE-1", "start": "/status"} {
+		m, err := f.Answer(command)
+		if err != nil || !strings.Contains(m.Text, want) || strings.Contains(m.Text, "<script>") || len(m.Buttons) != 1 {
+			t.Error(command, err, m.Text)
+		}
+		t.Log(m.Text)
+	}
+}
+
 func TestVisitorsNeverSeePrivateRepositories(t *testing.T) {
 	f := newFixture(t)
 	for _, path := range publicRoutes {

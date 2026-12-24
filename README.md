@@ -20,7 +20,7 @@ A release can pass staging and still never reach production, and nothing says so
 - Which `platform-workflows` version each repository uses
 - Pipeline duration and failure rate over 90 days
 
-Important events are also sent to Telegram.
+Important events are also sent to Telegram, where `/status`, `/prs`, and `/alerts` answer the owner.
 
 Visitors see public repositories only. Private repositories and security details require a login.
 
