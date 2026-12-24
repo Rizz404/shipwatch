@@ -1,6 +1,6 @@
 # Development
 
-How the code will be organized and tested. This is a plan until [milestone 1](plan.md#m1-collect) is finished.
+How the code is organized and tested.
 
 ## Requirements
 
@@ -8,7 +8,7 @@ How the code will be organized and tested. This is a plan until [milestone 1](pl
 - Node.js, only to rebuild the CSS
 - A read-only GitHub token to load real data
 
-## Planned structure
+## Structure
 
 ```text
 main.go              Start-up, configuration, and commands
@@ -18,7 +18,6 @@ internal/store/      SQLite schema and queries
 internal/release/    Release rules, no input or output
 internal/notify/     Outbox and Telegram
 internal/web/        Routes, login, webhook, templates, static files
-testdata/            Recorded API answers with invented names
 ```
 
 Split further only when a package becomes hard to read.
@@ -37,7 +36,7 @@ Settings are listed in [operations](operations.md#configuration).
 
 ## Tests
 
-No test contacts GitHub or Telegram. API answers come from `testdata/` through a local test server.
+No test contacts GitHub or Telegram. A local test server answers with invented data that the tests contain.
 
 | Area | Must be covered |
 | --- | --- |
