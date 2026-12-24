@@ -2,7 +2,7 @@
 
 What the first version must do and how we know it does. Audience and principles are in [PRODUCT.md](../PRODUCT.md).
 
-Every requirement is **Planned** until its [milestone](plan.md) is finished.
+A requirement is built when its box in the [plan](plan.md) is ticked. History charts (H2, H3) wait for the visual design.
 
 ## Problem
 
@@ -28,6 +28,7 @@ The owner learns about a stuck release within 10 minutes without opening anythin
 | `inventory-api` | Public | Application, server | Webhook |
 | `inventory-web` | Public | Application, server | Webhook |
 | `my-own-portfolio` | Public | Application, Vercel | Webhook |
+| `shipwatch` | Public | Application, server | Polling |
 | `platform-workflows` | Public | Platform | Polling |
 | `centralized-monitoring` | Public | Platform | Polling |
 | `platform-infra` | Private | Platform | Polling |

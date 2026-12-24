@@ -1,6 +1,6 @@
 # Architecture
 
-How the planned parts fit together. Reasons are in [decisions](decisions.md).
+How the parts fit together. Reasons are in [decisions](decisions.md).
 
 ## Overview
 
@@ -28,7 +28,7 @@ Everything except the exporter runs in one Go process. The exporter is a small s
 | Pull request merge state | GitHub REST API, one request per open pull request | When the pull request, its runs, or `main` changes |
 | Dependabot alerts | GitHub REST API | Every 15 minutes |
 | Workflow versions | Workflow files and tags on GitHub | When `main` changes, tags hourly |
-| Production and staging on the server | `status.json` | Every minute |
+| Production and staging on the server | `status.json`, written every minute | Every 10 seconds |
 | Production on Vercel | GitHub deployments created by `vercel[bot]` with status `success` | Every 2 minutes, and after a webhook |
 
 GitHub's deployment list is **not** used for applications on the server. A workflow that only reads staging status also creates a deployment there, so the newest entry does not prove what is running. See [ADR-004](decisions.md#adr-004-the-server-reports-its-own-state).
@@ -36,7 +36,7 @@ GitHub's deployment list is **not** used for applications on the server. A workf
 ### GitHub requests
 
 - Requests run one at a time and send the stored `ETag`. An unchanged answer (`304`) does not count against the rate limit.
-- Three requests for ten repositories every 2 minutes is at most 900 per hour, before savings from `304`. The limit measured for the owner's account is 5,000 per hour.
+- Three requests for eleven repositories every 2 minutes is at most 990 per hour, before savings from `304`; each open pull request adds two. The limit measured for the owner's account is 5,000 per hour.
 - On a rate limit, wait as long as `retry-after` or `x-ratelimit-reset` says. Without either, wait one minute and double it on each failure.
 - A `404` can mean missing permission. Show it as a source error, not as "nothing found".
 
@@ -46,7 +46,7 @@ Fine-grained tokens have no permission for the checks endpoint in GitHub's permi
 
 `POST /webhooks/github` receives `push`, `pull_request`, `workflow_run`, and `workflow_job`.
 
-1. Limit the body size.
+1. Limit the body size to 5 MiB.
 2. Check `X-Hub-Signature-256` against the raw body in constant time.
 3. Check that the repository is configured.
 4. Mark the repository for refresh and answer `202`.
