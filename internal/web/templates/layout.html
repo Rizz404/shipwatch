@@ -4,18 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1f2429">
+<meta name="description" content="What runs in production, whether it is behind main, and what blocks the next release.">
 <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"historyCacheSize":0}'>
 <title>{{.Title}} · Shipwatch</title>
-<link rel="stylesheet" href="/static/app.css">
-<script src="/static/htmx.min.js" defer></script>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app.css?v={{.Version}}">
+<script src="/static/htmx.min.js?v={{.Version}}" defer></script>
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
+<body{{if .Paused}} class="paused"{{end}}>
 <header>
+  <a class="skip" href="#main">Skip to content</a>
   <a class="brand" href="/">Shipwatch</a>
   <nav aria-label="Main">
     <a href="/"{{if eq .Nav "overview"}} aria-current="page"{{end}}>Overview</a>
     <a href="/pulls"{{if eq .Nav "pulls"}} aria-current="page"{{end}}>Pull requests</a>
+    <a href="/history"{{if eq .Nav "history"}} aria-current="page"{{end}}>History</a>
     {{if .Owner}}
     <a href="/alerts"{{if eq .Nav "alerts"}} aria-current="page"{{end}}>Alerts</a>
     <a href="/staging"{{if eq .Nav "staging"}} aria-current="page"{{end}}>Staging</a>
@@ -24,12 +29,17 @@
   {{if .Owner}}
   <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="quiet-button">Sign out</button></form>
   {{else if .LoginEnabled}}
-  <a class="signin" href="/login">Sign in</a>
+  <a class="signin" href="/login"{{if eq .Nav "login"}} aria-current="page"{{end}}>Sign in</a>
   {{end}}
 </header>
-<main id="main"{{if .Refresh}} hx-get="{{.Path}}" hx-trigger="every 15s" hx-select="#main > *" hx-swap="innerHTML"{{if .Owner}} hx-headers='{"X-Owner":"1"}'{{end}}{{end}}>
+<main id="main" tabindex="-1"{{if .Refresh}} hx-get="{{.Path}}" hx-trigger="every 15s" hx-select="#main > *" hx-swap="innerHTML"{{if .Owner}} hx-headers='{"X-Owner":"1"}'{{end}}{{end}}>
 {{template "content" .}}
 </main>
+<footer>
+  {{if .Refresh}}This page updates every 15 seconds. <a href="{{.PauseURL}}">Pause updates</a>
+  {{else if .Paused}}Updates are paused. <a href="{{.PauseURL}}">Resume updates</a>{{end}}
+  <p>Shipwatch only reads. <a href="https://github.com/Rizz404/shipwatch">Source on GitHub</a></p>
+</footer>
 </body>
 </html>{{end}}
 

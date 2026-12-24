@@ -7,12 +7,9 @@
   <h2 id="release-h">{{if .App}}Release{{else}}Main branch{{end}}</h2>
   {{if .App}}<p><a id="state" href="{{.StateURL}}">{{template "status" .State}}</a></p>{{end}}
   {{if .Reason}}<p>{{.Reason}}</p>{{end}}
+  {{if .Route}}{{template "route" .}}{{end}}
   <dl class="facts">
-    <div><dt>main</dt><dd>{{if .Main.URL}}<a id="main-commit" href="{{.Main.URL}}"><code>{{.Main.Short}}</code></a>{{else}}unknown{{end}}</dd></div>
-    {{if .App}}
-    <div><dt>production</dt><dd>{{if .Live.URL}}<a id="live-commit" href="{{.Live.URL}}"><code>{{.Live.Short}}</code></a>{{else}}unknown{{end}}</dd></div>
-    <div><dt>behind main</dt><dd>{{if .Behind}}{{.Behind}}{{else}}unknown{{end}}</dd></div>
-    {{end}}
+    {{if not .App}}<div><dt>main</dt><dd>{{if .Main.URL}}<a id="main-commit" href="{{.Main.URL}}"><code>{{.Main.Short}}</code></a>{{else}}unknown{{end}}</dd></div>{{end}}
     <div><dt>CI on main</dt><dd><a id="ci" href="{{.CIURL}}">{{or .CI "no run"}}</a></dd></div>
     <div><dt>platform-workflows</dt><dd>
       {{range .Workflows}}<span><code>{{.Label}}</code>{{if .Old}} {{template "status" "newer tag exists"}}{{end}}</span> {{else}}not used{{end}}
@@ -24,14 +21,14 @@
 {{if .Running}}
 <section aria-labelledby="running-h">
   <h2 id="running-h">Running now</h2>
-  <ul class="rows">{{range .Running}}<li><a id="running-{{.ID}}" href="{{.URL}}">{{.Name}}</a> <span class="meta">{{.Branch}} · {{.Result}}{{if .Job}} · job {{.Job}}{{end}} · started {{.Age}}</span></li>{{end}}</ul>
+  <ul class="rows">{{range .Running}}<li>{{template "status" .Result}} <a id="running-{{.ID}}" href="{{.URL}}">{{.Name}}</a> <span class="meta">{{.Branch}}{{if .Job}} · job {{.Job}}{{end}} · started {{.Age}}</span></li>{{end}}</ul>
 </section>
 {{end}}
 
 <section aria-labelledby="runs-h">
   <h2 id="runs-h">Recent runs</h2>
   {{if .Recent}}
-  <div class="scroll"><table>
+  <div id="runs-table" class="scroll" tabindex="0" role="region" aria-label="Recent runs table"><table>
     <thead><tr><th scope="col">Run</th><th scope="col">Result</th><th scope="col">Branch</th><th scope="col">When</th></tr></thead>
     <tbody>{{range .Recent}}
       <tr><td><a id="run-{{.ID}}" href="{{.URL}}">{{.Name}}</a><br><span class="meta">{{.Title}}</span></td>

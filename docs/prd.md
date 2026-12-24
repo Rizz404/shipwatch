@@ -2,7 +2,7 @@
 
 What the first version must do and how we know it does. Audience and principles are in [PRODUCT.md](../PRODUCT.md).
 
-A requirement is built when its box in the [plan](plan.md) is ticked. History charts (H2, H3) wait for the visual design.
+A requirement is built when its box in the [plan](plan.md) is ticked.
 
 ## Problem
 

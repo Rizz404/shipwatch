@@ -104,7 +104,7 @@ func (f fixture) login(t *testing.T) *http.Cookie {
 }
 
 var publicRoutes = []string{"/", "/repos/open-app", "/repos/zzz-hidden-app", "/repos/" + sync.PlatformRepo, "/repos/nothing",
-	"/pulls", "/pulls?author=dependabot", "/alerts", "/staging", "/login", "/healthz", "/healthz/data", "/nope", "/static/app.css"}
+	"/pulls", "/pulls?author=dependabot", "/history", "/?live=off", "/alerts", "/staging", "/login", "/healthz", "/healthz/data", "/nope", "/static/app.css"}
 
 func TestVisitorsNeverSeePrivateRepositories(t *testing.T) {
 	f := newFixture(t)
@@ -134,7 +134,7 @@ func TestVisitorsNeverSeePrivateRepositories(t *testing.T) {
 func TestVisitorTotalsAndPrivacyOfDetails(t *testing.T) {
 	f := newFixture(t)
 	body := f.do("GET", "/", nil, nil).Body.String()
-	for _, want := range []string{"<dt>critical</dt><dd>1</dd>", "<dt>staging running</dt><dd>1</dd>", "open-app", "0 of 1 applications"} {
+	for _, want := range []string{`status-critical">critical</span> <b>1</b>`, "Staging running: <b>1</b>", "open-app", "0 of 1 applications"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("overview misses %q", want)
 		}
@@ -142,7 +142,7 @@ func TestVisitorTotalsAndPrivacyOfDetails(t *testing.T) {
 	// Totals only: no package, identifier or staging detail, on the repository page either.
 	for _, path := range []string{"/", "/repos/open-app"} {
 		body := f.do("GET", path, nil, nil).Body.String()
-		for _, secret := range []string{"CVE-1", ">package<", "running too long", "/alerts", "/staging"} {
+		for _, secret := range []string{"CVE-1", "package in", "running too long", "/alerts", "/staging"} {
 			if strings.Contains(body, secret) {
 				t.Errorf("%s shows %q to a visitor", path, secret)
 			}
@@ -162,7 +162,7 @@ func TestOwnerSeesEverythingAndTitlesAreEscaped(t *testing.T) {
 		"/":                     {"zzz-hidden-app", "Sign out", "Running now"},
 		"/repos/zzz-hidden-app": {"zzzCVE-1", "running too long", "v9.9.9-zzz", "zzzjob"},
 		"/pulls":                {"zzzpull", "&lt;script&gt;"},
-		"/alerts":               {"zzzpackage", "no fix yet"},
+		"/alerts":               {"zzzpackage", "There is no fix yet"},
 		"/staging":              {"zzz-hidden-app", "running too long"},
 	} {
 		w := f.do("GET", path, nil, c)
@@ -177,6 +177,38 @@ func TestOwnerSeesEverythingAndTitlesAreEscaped(t *testing.T) {
 		if strings.Contains(w.Body.String(), "<script>alert") {
 			t.Error(path, "title not escaped")
 		}
+	}
+}
+
+func TestPauseStopsTheRefresh(t *testing.T) {
+	f := newFixture(t)
+	live := f.do("GET", "/pulls?author=dependabot", nil, nil).Body.String()
+	if !strings.Contains(live, "hx-trigger") || !strings.Contains(live, "/pulls?author=dependabot&amp;live=off") {
+		t.Error(live)
+	}
+	paused := f.do("GET", "/pulls?author=dependabot&live=off", nil, nil).Body.String()
+	if strings.Contains(paused, "hx-trigger") || !strings.Contains(paused, "Resume updates") || !strings.Contains(paused, "href=\"/pulls?author=dependabot\"") {
+		t.Error(paused)
+	}
+}
+
+func TestAssetsCarryTheirVersion(t *testing.T) {
+	f := newFixture(t)
+	body := f.do("GET", "/", nil, nil).Body.String()
+	v := assetVersion()
+	if len(v) != 12 || !strings.Contains(body, "app.css?v="+v) || !strings.Contains(body, "htmx.min.js?v="+v) {
+		t.Error(body)
+	}
+	if w := f.do("GET", "/static/app.css?v="+v, nil, nil); w.Code != 200 {
+		t.Error(w.Code)
+	}
+}
+
+func TestHeadlineCountsUnknownApart(t *testing.T) {
+	f := newFixture(t)
+	*f.clock = now.Add(time.Hour)
+	if body := f.do("GET", "/", nil, nil).Body.String(); !strings.Contains(body, "in production, 1 unknown</h1>") {
+		t.Error(body)
 	}
 }
 

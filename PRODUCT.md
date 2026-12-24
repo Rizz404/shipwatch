@@ -58,4 +58,4 @@ Plain and specific. Name the thing, the state, and the reason.
 
 ## Visual design
 
-Not decided. It will be set with the Impeccable workflow in [milestone 5](docs/plan.md#m5-visual-design), after the pages work with real data.
+Highway wayfinding in charcoal, chosen by the owner. A release is drawn as a route that shows where it stopped. Tokens and components are in [DESIGN.md](DESIGN.md).

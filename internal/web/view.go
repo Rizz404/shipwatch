@@ -90,6 +90,7 @@ type RepoView struct {
 	State        string
 	StateURL     string
 	Reason       string
+	Route        []Stop
 	Attention    bool
 	Main, Live   Commit
 	Behind       string
@@ -236,6 +237,7 @@ func repoView(r store.Repo, runs []store.Run, tags []sync.Tag, now time.Time) Re
 		if r.Live().SHA != "" && r.BehindFor == r.Live().SHA+"..."+r.Main.SHA {
 			v.Behind = plural(r.BehindBy, "commit")
 		}
+		v.Route = route(state, v.Server, v.Main, v.Live, v.Behind)
 		v.StateURL = repoURL(r.Name) + "/actions"
 		run, found := stateRun(state, r.Main.SHA, runs)
 		if found {
@@ -406,5 +408,16 @@ func stagingView(repos []store.Repo, now time.Time) []StagingRow {
 			out = append(out, row)
 		}
 	}
+	// What blocks a deployment comes first, then staging that was not cleaned up.
+	rank := func(r StagingRow) int {
+		switch {
+		case r.Pending:
+			return 0
+		case r.TooLong:
+			return 1
+		}
+		return 2
+	}
+	slices.SortStableFunc(out, func(a, b StagingRow) int { return rank(a) - rank(b) })
 	return out
 }

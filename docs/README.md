@@ -9,6 +9,7 @@
 | [Implementation plan](plan.md) | What gets built, and in which order? |
 | [Development](development.md) | How is the code organized and tested? |
 | [Operations](operations.md) | How is it set up, deployed, and repaired? |
+| [Design system](../DESIGN.md) | How does it look, and why? |
 
 ## Reading order
 

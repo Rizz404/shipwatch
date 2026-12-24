@@ -2,14 +2,17 @@
 package web
 
 import (
+	"crypto/sha256"
 	"crypto/subtle"
 	"embed"
+	"encoding/hex"
 	"fmt"
 	"html/template"
 	"io/fs"
 	"log"
 	"net/http"
 	"net/netip"
+	"net/url"
 	"slices"
 	"strings"
 	"time"
@@ -25,7 +28,7 @@ var files embed.FS
 func pages() map[string]*template.Template {
 	out := map[string]*template.Template{}
 	funcs := template.FuncMap{"slug": func(s string) string { return strings.ReplaceAll(strings.ToLower(s), " ", "-") }}
-	for _, name := range []string{"overview", "repo", "pulls", "alerts", "staging", "login", "notfound"} {
+	for _, name := range []string{"overview", "repo", "pulls", "history", "alerts", "staging", "login", "notfound"} {
 		out[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(files, "templates/layout.html", "templates/parts.html", "templates/"+name+".html"))
 	}
 	return out
@@ -39,27 +42,45 @@ type Server struct {
 	Now     func() time.Time
 	Webhook http.Handler // nil until a secret is configured
 
-	pages map[string]*template.Template
+	pages   map[string]*template.Template
+	version string // of the style sheet and script, so a release is never shown with old ones
+}
+
+func assetVersion() string {
+	h := sha256.New()
+	for _, name := range []string{"static/app.css", "static/htmx.min.js"} {
+		b, err := files.ReadFile(name)
+		if err != nil {
+			panic(err) // the files are embedded at build time
+		}
+		h.Write(b)
+	}
+	return hex.EncodeToString(h.Sum(nil))[:12]
 }
 
 type page struct {
 	Title, Path  string
+	Version      string
 	Nav          string
 	Owner        bool
 	CSRF         string
 	LoginEnabled bool
 	Refresh      bool
+	Paused       bool
+	PauseURL     string
 	Data         any
 }
 
 func (s *Server) Handler() http.Handler {
 	s.pages = pages()
+	s.version = assetVersion()
 	m := http.NewServeMux()
 	static, _ := fs.Sub(files, "static")
 	m.Handle("GET /static/", http.StripPrefix("/static/", cached(http.FileServerFS(static))))
 	m.HandleFunc("GET /{$}", s.overview)
 	m.HandleFunc("GET /repos/{name}", s.repo)
 	m.HandleFunc("GET /pulls", s.pulls)
+	m.HandleFunc("GET /history", s.history)
 	m.HandleFunc("GET /alerts", s.owner(s.alerts))
 	m.HandleFunc("GET /staging", s.owner(s.staging))
 	m.HandleFunc("GET /login", s.loginPage)
@@ -106,10 +127,16 @@ func (s *Server) viewer(r *http.Request) (store.Viewer, session) {
 func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, name string, p page) {
 	viewer, sess := s.viewer(r)
 	p.Owner, p.CSRF, p.LoginEnabled = viewer == store.Owner, sess.csrf, s.Auth != nil
-	p.Path = r.URL.Path
-	if r.URL.RawQuery != "" {
-		p.Path += "?" + r.URL.RawQuery
+	p.Path, p.Version = r.URL.RequestURI(), s.version
+	// Pausing is a plain link, so it works without a script of our own.
+	q := r.URL.Query()
+	if p.Refresh && q.Get("live") == "off" {
+		p.Refresh, p.Paused = false, true
+		q.Del("live")
+	} else {
+		q.Set("live", "off")
 	}
+	p.PauseURL = (&url.URL{Path: r.URL.Path, RawQuery: q.Encode()}).String()
 	// A refresh of an owner's page after the session ended reloads the whole page,
 	// so private repositories never just disappear from it.
 	if r.Header.Get("X-Owner") == "1" && !p.Owner {
@@ -170,6 +197,7 @@ type overview struct {
 	Attention, Quiet []RepoView
 	Applications     int
 	UpToDate         int
+	Unknown          int
 	Running          []RunView
 	Totals           []Count
 	AlertsUnknown    int
@@ -199,8 +227,11 @@ func (s *Server) overview(w http.ResponseWriter, r *http.Request) {
 	for _, v := range views {
 		if v.App {
 			d.Applications++
-			if v.State == string(release.UpToDate) {
+			switch release.State(v.State) {
+			case release.UpToDate:
 				d.UpToDate++
+			case release.Unknown:
+				d.Unknown++
 			}
 		}
 		if v.Attention {
