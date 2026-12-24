@@ -19,7 +19,7 @@ OWN-WORLD: Highway wayfinding. Charcoal sign header, white legend, Overpass (dra
 
 STORY: The first line answers whether main is in production. Below it, only what needs action, each with its route and a link to where it is fixed. Healthy items stay quiet.
 
-FIRST VIEWPORT: Charcoal header with navigation; the answer as the headline; "Needs attention" with the first repository rows, name and state plate left, route strip right (stacked below 48rem).
+FIRST VIEWPORT: Charcoal header with navigation; the answer as the headline; "Needs attention" with the first repository rows, name and state plate left, route strip right (stacked below 52rem).
 
 FORM: The route strip. Candidate 3 of 7 on the agent's list; seed:d578d63868c284d8 (degraded roll, no challengers).
 

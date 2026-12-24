@@ -1,0 +1,710 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T05:56:13.302Z",
+  "title": "Design System: Shipwatch",
+  "extensions": {
+    "colorMeta": {
+      "shell": {
+        "role": "primary",
+        "displayName": "Arang Charcoal",
+        "canonical": "oklch(25.7% 0.012 248.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 248.3)",
+          "oklch(26.0% 0.012 248.3)",
+          "oklch(38.0% 0.012 248.3)",
+          "oklch(50.0% 0.012 248.3)",
+          "oklch(62.0% 0.012 248.3)",
+          "oklch(74.0% 0.012 248.3)",
+          "oklch(85.0% 0.012 248.3)",
+          "oklch(95.0% 0.009 248.3)"
+        ]
+      },
+      "on-shell": {
+        "role": "primary",
+        "displayName": "Sign White",
+        "canonical": "oklch(100.0% 0.000 0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0)",
+          "oklch(26.0% 0.000 0)",
+          "oklch(38.0% 0.000 0)",
+          "oklch(50.0% 0.000 0)",
+          "oklch(62.0% 0.000 0)",
+          "oklch(74.0% 0.000 0)",
+          "oklch(85.0% 0.000 0)",
+          "oklch(95.0% 0.000 0)"
+        ]
+      },
+      "warn-fill": {
+        "role": "secondary",
+        "displayName": "Warning Yellow",
+        "canonical": "oklch(85.7% 0.165 86.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.128 86.5)",
+          "oklch(26.0% 0.165 86.5)",
+          "oklch(38.0% 0.165 86.5)",
+          "oklch(50.0% 0.165 86.5)",
+          "oklch(62.0% 0.165 86.5)",
+          "oklch(74.0% 0.165 86.5)",
+          "oklch(85.0% 0.165 86.5)",
+          "oklch(95.0% 0.128 86.5)"
+        ]
+      },
+      "warn-ink": {
+        "role": "secondary",
+        "displayName": "Yellow Plate Ink",
+        "canonical": "oklch(22.2% 0.045 91.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.035 91.1)",
+          "oklch(26.0% 0.045 91.1)",
+          "oklch(38.0% 0.045 91.1)",
+          "oklch(50.0% 0.045 91.1)",
+          "oklch(62.0% 0.045 91.1)",
+          "oklch(74.0% 0.045 91.1)",
+          "oklch(85.0% 0.045 91.1)",
+          "oklch(95.0% 0.035 91.1)"
+        ]
+      },
+      "warn-text": {
+        "role": "secondary",
+        "displayName": "Warning Text",
+        "canonical": "oklch(45.6% 0.099 69.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.077 69.1)",
+          "oklch(26.0% 0.099 69.1)",
+          "oklch(38.0% 0.099 69.1)",
+          "oklch(50.0% 0.099 69.1)",
+          "oklch(62.0% 0.099 69.1)",
+          "oklch(74.0% 0.099 69.1)",
+          "oklch(85.0% 0.099 69.1)",
+          "oklch(95.0% 0.077 69.1)"
+        ]
+      },
+      "go-fill": {
+        "role": "secondary",
+        "displayName": "Service Blue",
+        "canonical": "oklch(47.9% 0.133 250.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.104 250.8)",
+          "oklch(26.0% 0.133 250.8)",
+          "oklch(38.0% 0.133 250.8)",
+          "oklch(50.0% 0.133 250.8)",
+          "oklch(62.0% 0.133 250.8)",
+          "oklch(74.0% 0.133 250.8)",
+          "oklch(85.0% 0.133 250.8)",
+          "oklch(95.0% 0.104 250.8)"
+        ]
+      },
+      "go-ink": {
+        "role": "secondary",
+        "displayName": "Blue Plate Ink",
+        "canonical": "oklch(100.0% 0.000 0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0)",
+          "oklch(26.0% 0.000 0)",
+          "oklch(38.0% 0.000 0)",
+          "oklch(50.0% 0.000 0)",
+          "oklch(62.0% 0.000 0)",
+          "oklch(74.0% 0.000 0)",
+          "oklch(85.0% 0.000 0)",
+          "oklch(95.0% 0.000 0)"
+        ]
+      },
+      "link": {
+        "role": "secondary",
+        "displayName": "Link Blue",
+        "canonical": "oklch(46.3% 0.123 247.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.095 247.4)",
+          "oklch(26.0% 0.123 247.4)",
+          "oklch(38.0% 0.123 247.4)",
+          "oklch(50.0% 0.123 247.4)",
+          "oklch(62.0% 0.123 247.4)",
+          "oklch(74.0% 0.123 247.4)",
+          "oklch(85.0% 0.123 247.4)",
+          "oklch(95.0% 0.095 247.4)"
+        ]
+      },
+      "focus": {
+        "role": "secondary",
+        "displayName": "Focus Blue",
+        "canonical": "oklch(47.9% 0.133 250.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.104 250.8)",
+          "oklch(26.0% 0.133 250.8)",
+          "oklch(38.0% 0.133 250.8)",
+          "oklch(50.0% 0.133 250.8)",
+          "oklch(62.0% 0.133 250.8)",
+          "oklch(74.0% 0.133 250.8)",
+          "oklch(85.0% 0.133 250.8)",
+          "oklch(95.0% 0.104 250.8)"
+        ]
+      },
+      "bad-fill": {
+        "role": "tertiary",
+        "displayName": "Stop Red",
+        "canonical": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.138 28.7)",
+          "oklch(26.0% 0.178 28.7)",
+          "oklch(38.0% 0.178 28.7)",
+          "oklch(50.0% 0.178 28.7)",
+          "oklch(62.0% 0.178 28.7)",
+          "oklch(74.0% 0.178 28.7)",
+          "oklch(85.0% 0.178 28.7)",
+          "oklch(95.0% 0.138 28.7)"
+        ]
+      },
+      "bad-ink": {
+        "role": "tertiary",
+        "displayName": "Red Plate Ink",
+        "canonical": "oklch(100.0% 0.000 0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0)",
+          "oklch(26.0% 0.000 0)",
+          "oklch(38.0% 0.000 0)",
+          "oklch(50.0% 0.000 0)",
+          "oklch(62.0% 0.000 0)",
+          "oklch(74.0% 0.000 0)",
+          "oklch(85.0% 0.000 0)",
+          "oklch(95.0% 0.000 0)"
+        ]
+      },
+      "bad-text": {
+        "role": "tertiary",
+        "displayName": "Failure Text",
+        "canonical": "oklch(46.3% 0.166 28.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.129 28.4)",
+          "oklch(26.0% 0.166 28.4)",
+          "oklch(38.0% 0.166 28.4)",
+          "oklch(50.0% 0.166 28.4)",
+          "oklch(62.0% 0.166 28.4)",
+          "oklch(74.0% 0.166 28.4)",
+          "oklch(85.0% 0.166 28.4)",
+          "oklch(95.0% 0.129 28.4)"
+        ]
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "Healthy Green",
+        "canonical": "oklch(45.9% 0.097 162.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.075 162.3)",
+          "oklch(26.0% 0.097 162.3)",
+          "oklch(38.0% 0.097 162.3)",
+          "oklch(50.0% 0.097 162.3)",
+          "oklch(62.0% 0.097 162.3)",
+          "oklch(74.0% 0.097 162.3)",
+          "oklch(85.0% 0.097 162.3)",
+          "oklch(95.0% 0.075 162.3)"
+        ]
+      },
+      "idle": {
+        "role": "neutral",
+        "displayName": "Idle Grey",
+        "canonical": "oklch(51.0% 0.016 248.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 248.1)",
+          "oklch(26.0% 0.016 248.1)",
+          "oklch(38.0% 0.016 248.1)",
+          "oklch(50.0% 0.016 248.1)",
+          "oklch(62.0% 0.016 248.1)",
+          "oklch(74.0% 0.016 248.1)",
+          "oklch(85.0% 0.016 248.1)",
+          "oklch(95.0% 0.012 248.1)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "oklch(95.5% 0.002 0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.001 0)",
+          "oklch(26.0% 0.002 0)",
+          "oklch(38.0% 0.002 0)",
+          "oklch(50.0% 0.002 0)",
+          "oklch(62.0% 0.002 0)",
+          "oklch(74.0% 0.002 0)",
+          "oklch(85.0% 0.002 0)",
+          "oklch(95.0% 0.001 0)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "oklch(100.0% 0.000 0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0)",
+          "oklch(26.0% 0.000 0)",
+          "oklch(38.0% 0.000 0)",
+          "oklch(50.0% 0.000 0)",
+          "oklch(62.0% 0.000 0)",
+          "oklch(74.0% 0.000 0)",
+          "oklch(85.0% 0.000 0)",
+          "oklch(95.0% 0.000 0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(22.0% 0.010 248.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 248.3)",
+          "oklch(26.0% 0.010 248.3)",
+          "oklch(38.0% 0.010 248.3)",
+          "oklch(50.0% 0.010 248.3)",
+          "oklch(62.0% 0.010 248.3)",
+          "oklch(74.0% 0.010 248.3)",
+          "oklch(85.0% 0.010 248.3)",
+          "oklch(95.0% 0.008 248.3)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "oklch(43.4% 0.017 248.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.013 248.2)",
+          "oklch(26.0% 0.017 248.2)",
+          "oklch(38.0% 0.017 248.2)",
+          "oklch(50.0% 0.017 248.2)",
+          "oklch(62.0% 0.017 248.2)",
+          "oklch(74.0% 0.017 248.2)",
+          "oklch(85.0% 0.017 248.2)",
+          "oklch(95.0% 0.013 248.2)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "oklch(84.6% 0.009 247.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 247.9)",
+          "oklch(26.0% 0.009 247.9)",
+          "oklch(38.0% 0.009 247.9)",
+          "oklch(50.0% 0.009 247.9)",
+          "oklch(62.0% 0.009 247.9)",
+          "oklch(74.0% 0.009 247.9)",
+          "oklch(85.0% 0.009 247.9)",
+          "oklch(95.0% 0.007 247.9)"
+        ]
+      },
+      "shell-dark": {
+        "role": "primary",
+        "displayName": "Arang Charcoal (dark)",
+        "canonical": "oklch(21.1% 0.010 248.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 248.3)",
+          "oklch(26.0% 0.010 248.3)",
+          "oklch(38.0% 0.010 248.3)",
+          "oklch(50.0% 0.010 248.3)",
+          "oklch(62.0% 0.010 248.3)",
+          "oklch(74.0% 0.010 248.3)",
+          "oklch(85.0% 0.010 248.3)",
+          "oklch(95.0% 0.008 248.3)"
+        ]
+      },
+      "warn-text-dark": {
+        "role": "secondary",
+        "displayName": "Warning Text (dark)",
+        "canonical": "oklch(88.5% 0.144 89.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.112 89.3)",
+          "oklch(26.0% 0.144 89.3)",
+          "oklch(38.0% 0.144 89.3)",
+          "oklch(50.0% 0.144 89.3)",
+          "oklch(62.0% 0.144 89.3)",
+          "oklch(74.0% 0.144 89.3)",
+          "oklch(85.0% 0.144 89.3)",
+          "oklch(95.0% 0.112 89.3)"
+        ]
+      },
+      "go-fill-dark": {
+        "role": "secondary",
+        "displayName": "Service Blue (dark)",
+        "canonical": "oklch(81.2% 0.100 247.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.077 247.0)",
+          "oklch(26.0% 0.100 247.0)",
+          "oklch(38.0% 0.100 247.0)",
+          "oklch(50.0% 0.100 247.0)",
+          "oklch(62.0% 0.100 247.0)",
+          "oklch(74.0% 0.100 247.0)",
+          "oklch(85.0% 0.100 247.0)",
+          "oklch(95.0% 0.077 247.0)"
+        ]
+      },
+      "go-ink-dark": {
+        "role": "secondary",
+        "displayName": "Blue Plate Ink (dark)",
+        "canonical": "oklch(24.2% 0.059 248.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.046 248.4)",
+          "oklch(26.0% 0.059 248.4)",
+          "oklch(38.0% 0.059 248.4)",
+          "oklch(50.0% 0.059 248.4)",
+          "oklch(62.0% 0.059 248.4)",
+          "oklch(74.0% 0.059 248.4)",
+          "oklch(85.0% 0.059 248.4)",
+          "oklch(95.0% 0.046 248.4)"
+        ]
+      },
+      "link-dark": {
+        "role": "secondary",
+        "displayName": "Link Blue (dark)",
+        "canonical": "oklch(81.2% 0.100 247.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.077 247.0)",
+          "oklch(26.0% 0.100 247.0)",
+          "oklch(38.0% 0.100 247.0)",
+          "oklch(50.0% 0.100 247.0)",
+          "oklch(62.0% 0.100 247.0)",
+          "oklch(74.0% 0.100 247.0)",
+          "oklch(85.0% 0.100 247.0)",
+          "oklch(95.0% 0.077 247.0)"
+        ]
+      },
+      "focus-dark": {
+        "role": "secondary",
+        "displayName": "Focus Blue (dark)",
+        "canonical": "oklch(81.2% 0.100 247.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.077 247.0)",
+          "oklch(26.0% 0.100 247.0)",
+          "oklch(38.0% 0.100 247.0)",
+          "oklch(50.0% 0.100 247.0)",
+          "oklch(62.0% 0.100 247.0)",
+          "oklch(74.0% 0.100 247.0)",
+          "oklch(85.0% 0.100 247.0)",
+          "oklch(95.0% 0.077 247.0)"
+        ]
+      },
+      "bad-fill-dark": {
+        "role": "tertiary",
+        "displayName": "Stop Red (dark)",
+        "canonical": "oklch(77.0% 0.136 26.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.105 26.1)",
+          "oklch(26.0% 0.136 26.1)",
+          "oklch(38.0% 0.136 26.1)",
+          "oklch(50.0% 0.136 26.1)",
+          "oklch(62.0% 0.136 26.1)",
+          "oklch(74.0% 0.136 26.1)",
+          "oklch(85.0% 0.136 26.1)",
+          "oklch(95.0% 0.105 26.1)"
+        ]
+      },
+      "bad-ink-dark": {
+        "role": "tertiary",
+        "displayName": "Red Plate Ink (dark)",
+        "canonical": "oklch(18.8% 0.069 33.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.054 33.1)",
+          "oklch(26.0% 0.069 33.1)",
+          "oklch(38.0% 0.069 33.1)",
+          "oklch(50.0% 0.069 33.1)",
+          "oklch(62.0% 0.069 33.1)",
+          "oklch(74.0% 0.069 33.1)",
+          "oklch(85.0% 0.069 33.1)",
+          "oklch(95.0% 0.054 33.1)"
+        ]
+      },
+      "bad-text-dark": {
+        "role": "tertiary",
+        "displayName": "Failure Text (dark)",
+        "canonical": "oklch(79.8% 0.116 25.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.090 25.8)",
+          "oklch(26.0% 0.116 25.8)",
+          "oklch(38.0% 0.116 25.8)",
+          "oklch(50.0% 0.116 25.8)",
+          "oklch(62.0% 0.116 25.8)",
+          "oklch(74.0% 0.116 25.8)",
+          "oklch(85.0% 0.116 25.8)",
+          "oklch(95.0% 0.090 25.8)"
+        ]
+      },
+      "ok-dark": {
+        "role": "tertiary",
+        "displayName": "Healthy Green (dark)",
+        "canonical": "oklch(80.1% 0.118 162.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.092 162.8)",
+          "oklch(26.0% 0.118 162.8)",
+          "oklch(38.0% 0.118 162.8)",
+          "oklch(50.0% 0.118 162.8)",
+          "oklch(62.0% 0.118 162.8)",
+          "oklch(74.0% 0.118 162.8)",
+          "oklch(85.0% 0.118 162.8)",
+          "oklch(95.0% 0.092 162.8)"
+        ]
+      },
+      "idle-dark": {
+        "role": "neutral",
+        "displayName": "Idle Grey (dark)",
+        "canonical": "oklch(69.5% 0.015 248.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 248.0)",
+          "oklch(26.0% 0.015 248.0)",
+          "oklch(38.0% 0.015 248.0)",
+          "oklch(50.0% 0.015 248.0)",
+          "oklch(62.0% 0.015 248.0)",
+          "oklch(74.0% 0.015 248.0)",
+          "oklch(85.0% 0.015 248.0)",
+          "oklch(95.0% 0.012 248.0)"
+        ]
+      },
+      "ground-dark": {
+        "role": "neutral",
+        "displayName": "Ground (dark)",
+        "canonical": "oklch(17.2% 0.005 248.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 248.1)",
+          "oklch(26.0% 0.005 248.1)",
+          "oklch(38.0% 0.005 248.1)",
+          "oklch(50.0% 0.005 248.1)",
+          "oklch(62.0% 0.005 248.1)",
+          "oklch(74.0% 0.005 248.1)",
+          "oklch(85.0% 0.005 248.1)",
+          "oklch(95.0% 0.004 248.1)"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Surface (dark)",
+        "canonical": "oklch(21.6% 0.009 255.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 255.6)",
+          "oklch(26.0% 0.009 255.6)",
+          "oklch(38.0% 0.009 255.6)",
+          "oklch(50.0% 0.009 255.6)",
+          "oklch(62.0% 0.009 255.6)",
+          "oklch(74.0% 0.009 255.6)",
+          "oklch(85.0% 0.009 255.6)",
+          "oklch(95.0% 0.007 255.6)"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)",
+        "canonical": "oklch(94.8% 0.003 247.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 247.9)",
+          "oklch(26.0% 0.003 247.9)",
+          "oklch(38.0% 0.003 247.9)",
+          "oklch(50.0% 0.003 247.9)",
+          "oklch(62.0% 0.003 247.9)",
+          "oklch(74.0% 0.003 247.9)",
+          "oklch(85.0% 0.003 247.9)",
+          "oklch(95.0% 0.003 247.9)"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Muted (dark)",
+        "canonical": "oklch(76.0% 0.013 248.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 248.0)",
+          "oklch(26.0% 0.013 248.0)",
+          "oklch(38.0% 0.013 248.0)",
+          "oklch(50.0% 0.013 248.0)",
+          "oklch(62.0% 0.013 248.0)",
+          "oklch(74.0% 0.013 248.0)",
+          "oklch(85.0% 0.013 248.0)",
+          "oklch(95.0% 0.010 248.0)"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Line (dark)",
+        "canonical": "oklch(34.5% 0.016 248.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 248.3)",
+          "oklch(26.0% 0.016 248.3)",
+          "oklch(38.0% 0.016 248.3)",
+          "oklch(50.0% 0.016 248.3)",
+          "oklch(62.0% 0.016 248.3)",
+          "oklch(74.0% 0.016 248.3)",
+          "oklch(85.0% 0.016 248.3)",
+          "oklch(95.0% 0.012 248.3)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page title; on the overview, the answer."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings."
+      },
+      "name": {
+        "displayName": "Name",
+        "purpose": "Item name at the head of a row."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, max 70ch."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Age, counts, table headers, footer."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "State plates."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Commit hashes, workflow tags, main in headings."
+      }
+    },
+    "shadows": [
+      {
+        "name": "plate-rule",
+        "value": "inset 0 0 0 1px <plate ink>",
+        "purpose": "Inner rule on filled plates. Not elevation."
+      },
+      {
+        "name": "stop-ring",
+        "value": "0 0 0 2px var(--warn-text)",
+        "purpose": "Outline of the stopped marker. Not elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "travel",
+        "value": "0.9s linear infinite",
+        "purpose": "Moving dashes on a releasing leg. Off with reduced motion or paused updates."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-nav",
+        "value": "40rem"
+      },
+      {
+        "name": "route-beside-text",
+        "value": "52rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Healthy Plate",
+      "kind": "chip",
+      "refersTo": "plate-ok",
+      "description": "Passing or up to date.",
+      "html": "<span class=\"ds-plate ds-ok\">Up to date</span>",
+      "css": ".ds-plate { display: inline-block; padding: 0.0625rem 0.5rem; border: 2px solid; border-radius: 6px; font-family: Overpass, system-ui, sans-serif; font-size: 0.8125rem; font-weight: 800; line-height: 1.4; white-space: nowrap; } .ds-ok { border-color: var(--ok, #0a6847); color: var(--ok, #0a6847); }"
+    },
+    {
+      "name": "Attention Plate",
+      "kind": "chip",
+      "refersTo": "plate-warn",
+      "description": "Held, behind and similar.",
+      "html": "<span class=\"ds-plate ds-warn\">Held</span>",
+      "css": ".ds-plate { display: inline-block; padding: 0.0625rem 0.5rem; border: 2px solid; border-radius: 6px; font-family: Overpass, system-ui, sans-serif; font-size: 0.8125rem; font-weight: 800; line-height: 1.4; white-space: nowrap; } .ds-warn { background: var(--warn-fill, #ffc72c); border-color: var(--warn-fill, #ffc72c); color: var(--warn-ink, #231a00); box-shadow: inset 0 0 0 1px var(--warn-ink, #231a00); }"
+    },
+    {
+      "name": "Failed Plate",
+      "kind": "chip",
+      "refersTo": "plate-bad",
+      "description": "Failed, critical, high.",
+      "html": "<span class=\"ds-plate ds-bad\">Failed</span>",
+      "css": ".ds-plate { display: inline-block; padding: 0.0625rem 0.5rem; border: 2px solid; border-radius: 6px; font-family: Overpass, system-ui, sans-serif; font-size: 0.8125rem; font-weight: 800; line-height: 1.4; white-space: nowrap; } .ds-bad { background: var(--bad-fill, #b3261e); border-color: var(--bad-fill, #b3261e); color: var(--bad-ink, #ffffff); box-shadow: inset 0 0 0 1px var(--bad-ink, #ffffff); }"
+    },
+    {
+      "name": "In Progress Plate",
+      "kind": "chip",
+      "refersTo": "plate-go",
+      "description": "Releasing or running.",
+      "html": "<span class=\"ds-plate ds-go\">Releasing</span>",
+      "css": ".ds-plate { display: inline-block; padding: 0.0625rem 0.5rem; border: 2px solid; border-radius: 6px; font-family: Overpass, system-ui, sans-serif; font-size: 0.8125rem; font-weight: 800; line-height: 1.4; white-space: nowrap; } .ds-go { background: var(--go-fill, #0b5fa5); border-color: var(--go-fill, #0b5fa5); color: var(--go-ink, #ffffff); box-shadow: inset 0 0 0 1px var(--go-ink, #ffffff); }"
+    },
+    {
+      "name": "Unknown Plate",
+      "kind": "chip",
+      "refersTo": "plate-unknown",
+      "description": "Unknown or inactive.",
+      "html": "<span class=\"ds-plate ds-unknown\">No CI run</span>",
+      "css": ".ds-plate { display: inline-block; padding: 0.0625rem 0.5rem; border: 2px solid; border-radius: 6px; font-family: Overpass, system-ui, sans-serif; font-size: 0.8125rem; font-weight: 800; line-height: 1.4; white-space: nowrap; } .ds-unknown { border-style: dashed; border-color: var(--idle, #5f676f); color: var(--muted, #4a525a); }"
+    },
+    {
+      "name": "Route Strip",
+      "kind": "custom",
+      "description": "Where the release stopped between main and production.",
+      "html": "<ol class=\"ds-route\"><li class=\"ds-stop ds-done ds-leg-done\"><b>main</b><span>newest commit</span></li><li class=\"ds-stop ds-done ds-leg-broken\"><b>staging</b><span>passed</span></li><li class=\"ds-stop ds-stopped\"><b>production</b><span>2 commits behind</span></li></ol>",
+      "css": ".ds-route { display: flex; list-style: none; margin: 0; padding: 0; width: 24rem; max-width: 100%; font-family: Overpass, system-ui, sans-serif; color: var(--ink, #171b1f); } .ds-stop { position: relative; flex: 1 1 0; padding: 1.375rem 0.5rem 0 0; font-size: 0.8125rem; line-height: 1.35; } .ds-stop:last-child { flex: 0 1 auto; min-width: 6.5rem; } .ds-stop b, .ds-stop span { display: block; } .ds-stop b { font-weight: 800; } .ds-stop::before { content: \"\"; box-sizing: border-box; position: absolute; top: 0; left: 0; width: 1rem; height: 1rem; border: 3px solid var(--idle, #5f676f); border-radius: 50%; } .ds-stop:not(:last-child)::after { content: \"\"; position: absolute; top: 0.375rem; left: 1.25rem; right: 0.25rem; height: 4px; border-radius: 2px; } .ds-done::before { border-color: var(--ok, #0a6847); background: var(--ok, #0a6847); } .ds-leg-done::after { background: var(--ok, #0a6847); } .ds-stop.ds-leg-broken::after { top: 0.3125rem; height: 6px; background: repeating-linear-gradient(90deg, var(--warn-fill, #ffc72c) 0 10px, var(--warn-text, #7a4b00) 10px 12px, transparent 12px 18px); } .ds-stop.ds-stopped::before { top: -0.1875rem; width: 1.375rem; height: 1.375rem; border: 4px solid var(--warn-fill, #ffc72c); border-radius: 3px; box-shadow: 0 0 0 2px var(--warn-text, #7a4b00); } .ds-stopped span { color: var(--warn-text, #7a4b00); font-size: 1rem; font-weight: 800; }"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Charcoal sign header; current page is a white plate.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Overview</a><a href=\"#\">Pull requests</a><a href=\"#\">History</a></nav>",
+      "css": ".ds-nav { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.375rem 1rem; background: var(--shell, #1f2429); font-family: Overpass, system-ui, sans-serif; } .ds-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.625rem; border-radius: 6px; color: var(--on-shell, #fff); font-weight: 600; text-decoration: none; } .ds-nav a:hover { background: rgb(255 255 255 / 0.14); } .ds-nav a[aria-current=\"page\"] { background: var(--on-shell, #fff); color: var(--shell, #1f2429); } .ds-nav a:focus-visible { outline: 3px solid var(--warn-fill, #ffc72c); outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one solid action, such as Sign in.",
+      "html": "<button class=\"ds-btn\">Sign in</button>",
+      "css": ".ds-btn { min-height: 44px; padding: 0 1.25rem; border: 0; border-radius: 8px; background: var(--shell, #1f2429); color: var(--on-shell, #fff); font-family: Overpass, system-ui, sans-serif; font-size: 1rem; font-weight: 800; cursor: pointer; } .ds-btn:hover { filter: brightness(1.15); } .ds-btn:focus-visible { outline: 3px solid var(--focus, #0b5fa5); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Form field with its label above.",
+      "html": "<label class=\"ds-field\">Password<input type=\"password\"></label>",
+      "css": ".ds-field { display: grid; gap: 0.375rem; max-width: 20rem; font-family: Overpass, system-ui, sans-serif; font-weight: 600; color: var(--ink, #171b1f); } .ds-field input { min-height: 44px; padding: 0 0.75rem; border: 2px solid var(--idle, #5f676f); border-radius: 8px; background: var(--ground, #eff0f1); color: inherit; font: inherit; } .ds-field input:focus-visible { outline: 3px solid var(--focus, #0b5fa5); outline-offset: 2px; }"
+    },
+    {
+      "name": "Row List",
+      "kind": "card",
+      "refersTo": "row-list",
+      "description": "One panel per section, rows divided by lines.",
+      "html": "<ul class=\"ds-rows\"><li><a href=\"#\">lrc-translate</a><p>Staging passed, production was not updated</p></li><li><a href=\"#\">portfolio-api</a><p>Production does not run main and no release is running</p></li></ul>",
+      "css": ".ds-rows { list-style: none; margin: 0; padding: 0; background: var(--surface, #fff); border: 1px solid var(--line, #c8cdd2); border-radius: 12px; font-family: Overpass, system-ui, sans-serif; color: var(--ink, #171b1f); } .ds-rows li { padding: 0.875rem 1rem; } .ds-rows li + li { border-top: 1px solid var(--line, #c8cdd2); } .ds-rows a { color: var(--link, #005c99); font-size: 1.0625rem; font-weight: 800; } .ds-rows p { margin: 0.35rem 0 0; } .ds-rows a:focus-visible { outline: 3px solid var(--focus, #0b5fa5); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Rambu Jalan",
+    "overview": "Rambu Jalan is highway wayfinding. A release is a route from main to production, and the page shows where it stopped. The page reads like a road sign: a charcoal header with a white legend, state plates, and short plain words.\n\nThe owner chose this direction from three, then chose the charcoal theme (\"Arang\") over blue, purple and brown. Green was rejected as a theme. It appears only for a healthy state.\n\nThe interface is in English. It follows the system light or dark setting.",
+    "keyCharacteristics": [
+      "Problems are loud. Healthy items stay quiet.",
+      "Every state has a word. Color, border and shape repeat it.",
+      "Flat rows on a neutral ground.",
+      "One type family, drawn from highway lettering."
+    ],
+    "rules": [
+      {
+        "name": "The Healthy Green Rule",
+        "body": "Green means healthy. Never use it for brand, decoration, links or buttons.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word First Rule",
+        "body": "Status is never shown by color alone. It always has text.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do put anything that needs action first, and keep healthy items quiet.",
+      "Do write the state in words and link to where it is fixed.",
+      "Do label old or missing data as out of date or unknown.",
+      "Do use a 3px `focus` outline with 2px offset, yellow on the header.",
+      "Do keep the reduced-motion and forced-colors rules for new components."
+    ],
+    "donts": [
+      "Don't use green for anything but a healthy state.",
+      "Don't build a grid of status cards with colored dots.",
+      "Don't show unknown data as healthy.",
+      "Don't add drop shadows to panels or controls.",
+      "Don't animate anything that is not in progress."
+    ]
+  }
+}

@@ -65,19 +65,19 @@ Deploying before notifications and design is deliberate. Real data shows early w
 
 ### M5: Visual design
 
-- [ ] Direction and design system with the Impeccable workflow, recorded in `DESIGN.md`
-- [ ] Phone and laptop layouts
-- [ ] History page with charts
-- [ ] Accessibility review
+- [x] Direction and design system with the Impeccable workflow, recorded in `DESIGN.md`
+- [x] Phone and laptop layouts
+- [x] History page with charts
+- [x] Accessibility review
 
 **Covers:** H2, H3, X5.
 **Done when:** the design is approved by the owner, the pages work from 360 px, and the review has no open WCAG AA finding.
 
 ### M6: Release
 
-- [ ] Documents corrected to match the code
+- [x] Documents corrected to match the code
 - [ ] README with screenshots
-- [ ] Shipwatch added to its own monitored repositories, including the token
+- [ ] Shipwatch added to its own monitored repositories, including the token (monitored since 24 December 2026; the token still needs the repository)
 - [ ] Two weeks of use, then the [success check](prd.md#success)
 
 ## Work outside this repository
