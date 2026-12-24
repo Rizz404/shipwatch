@@ -105,7 +105,9 @@ func headers(next http.Handler) http.Handler {
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("Strict-Transport-Security", "max-age=31536000")
-		h.Set("Cache-Control", "no-store") // the owner's pages must never be cached on the way
+		// no-store: the owner's pages must never be cached on the way. no-transform: a proxy
+		// must not add scripts, such as Cloudflare's analytics beacon.
+		h.Set("Cache-Control", "no-store, no-transform")
 		next.ServeHTTP(w, r)
 	})
 }

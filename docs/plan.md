@@ -76,7 +76,7 @@ Deploying before notifications and design is deliberate. Real data shows early w
 ### M6: Release
 
 - [x] Documents corrected to match the code
-- [ ] README with screenshots
+- [x] README with screenshots
 - [ ] Shipwatch added to its own monitored repositories, including the token (monitored since 24 December 2026; the token still needs the repository)
 - [ ] Two weeks of use, then the [success check](prd.md#success)
 
