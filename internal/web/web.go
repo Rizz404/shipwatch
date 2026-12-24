@@ -41,6 +41,7 @@ type Server struct {
 	Targets []sync.Target
 	Now     func() time.Time
 	Webhook http.Handler // nil until a secret is configured
+	URL     string       // public address, for links in bot replies
 
 	pages   map[string]*template.Template
 	version string // of the style sheet and script, so a release is never shown with old ones
@@ -299,9 +300,14 @@ func (s *Server) pulls(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	order := []string{"failing", "conflict", "blocked", "behind", "ready", "running", "unknown", "draft"}
-	slices.SortStableFunc(d.Pulls, func(a, b PullView) int { return slices.Index(order, a.Status) - slices.Index(order, b.Status) })
+	slices.SortStableFunc(d.Pulls, byPullStatus)
 	s.render(w, r, http.StatusOK, "pulls", page{Title: "Pull requests", Nav: "pulls", Refresh: true, Data: d})
+}
+
+var pullOrder = []string{"failing", "conflict", "blocked", "behind", "ready", "running", "unknown", "draft"}
+
+func byPullStatus(a, b PullView) int {
+	return slices.Index(pullOrder, a.Status) - slices.Index(pullOrder, b.Status)
 }
 
 // owner sends visitors to the login page.
