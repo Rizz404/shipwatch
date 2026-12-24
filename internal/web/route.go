@@ -17,8 +17,17 @@ func route(state release.State, server bool, main, live Commit, behind string) [
 	from := stop("main", "newest commit", "done", main)
 	staging := stop("staging", "not reached", "unknown", Commit{})
 	to := stop("production", "not updated", "stopped", live)
+	count := ""
 	if behind != "" && behind != "0 commits" {
-		to.Word = behind + " behind"
+		count = behind + " behind"
+		to.Word = count
+	}
+	// A state word must not hide how far production is behind.
+	with := func(word string) string {
+		if count == "" {
+			return word
+		}
+		return word + ", " + count
 	}
 	switch state {
 	case release.UpToDate:
@@ -29,13 +38,16 @@ func route(state release.State, server bool, main, live Commit, behind string) [
 	case release.Releasing:
 		staging.Word, staging.Class = "releasing", "moving"
 		from.Leg = "moving"
-		to.Word, to.Class = "waiting", "unknown"
+		to.Word, to.Class = with("waiting"), "unknown"
 	case release.Failed:
 		staging.Word, staging.Class = "release failed", "failed"
 		to.Class = "unknown"
+		if !server {
+			to.Word, to.Class = with("release failed"), "failed"
+		}
 	case release.RolledBack:
 		staging.Word = "unknown"
-		to.Word = "rolled back"
+		to.Word = with("rolled back")
 	case release.Unknown:
 		if main.Short == "" {
 			from.Word, from.Class = "unknown", "unknown"
@@ -50,6 +62,18 @@ func route(state release.State, server bool, main, live Commit, behind string) [
 	for i := range stops[:len(stops)-1] {
 		if stops[i+1].Class == "done" {
 			stops[i].Leg = "done"
+		}
+	}
+	// Mark the first leg the release did not complete.
+	if state.NeedsAction() && state != release.Unknown {
+		for i := range stops[:len(stops)-1] {
+			if stops[i+1].Class != "done" {
+				stops[i].Leg = "broken"
+				if state == release.Failed {
+					stops[i].Leg = "failed"
+				}
+				break
+			}
 		}
 	}
 	return stops

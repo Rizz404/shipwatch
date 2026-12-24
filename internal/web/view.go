@@ -408,5 +408,16 @@ func stagingView(repos []store.Repo, now time.Time) []StagingRow {
 			out = append(out, row)
 		}
 	}
+	// What blocks a deployment comes first, then staging that was not cleaned up.
+	rank := func(r StagingRow) int {
+		switch {
+		case r.Pending:
+			return 0
+		case r.TooLong:
+			return 1
+		}
+		return 2
+	}
+	slices.SortStableFunc(out, func(a, b StagingRow) int { return rank(a) - rank(b) })
 	return out
 }

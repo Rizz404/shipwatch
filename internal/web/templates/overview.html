@@ -1,5 +1,5 @@
 {{define "content"}}{{$owner := .Owner}}{{with .Data}}
-{{if .Applications}}<h1>{{.UpToDate}} of {{.Applications}} applications run <code>main</code> in production</h1>
+{{if .Applications}}<h1>{{.UpToDate}} of {{.Applications}} applications run <code>main</code> in production{{if .Unknown}}, {{.Unknown}} unknown{{end}}</h1>
 {{else}}<h1>No data has been loaded yet</h1>{{end}}
 
 <section aria-labelledby="attention-h">
@@ -21,18 +21,18 @@
 {{end}}
 
 {{if .Quiet}}
-<section aria-labelledby="quiet-h">
-  <h2 id="quiet-h">All clear</h2>
+<section class="quiet" aria-labelledby="quiet-h">
+  <h2 id="quiet-h">No action needed</h2>
   <ul class="rows">{{range .Quiet}}{{template "repo-row" .}}{{end}}</ul>
 </section>
 {{end}}
 
 <section aria-labelledby="totals-h">
   <h2 id="totals-h">Open security alerts and staging</h2>
-  <dl class="totals">
-    {{range .Totals}}<div><dt>{{.Severity}}</dt><dd>{{.N}}</dd></div>{{end}}
-    <div><dt>staging running</dt><dd>{{.Staging}}</dd></div>
-  </dl>
+  <p class="totals">
+    {{range .Totals}}{{if .N}}<span>{{template "status" .Severity}} <b>{{.N}}</b></span>{{else}}<span class="meta">{{.Severity}} 0</span>{{end}}
+    {{end}}<span>Staging running: <b>{{.Staging}}</b></span>
+  </p>
   {{if .AlertsUnknown}}<p class="warn">Alerts are not loaded for {{.AlertsUnknown}} of these repositories, so the totals are incomplete.</p>{{end}}
   {{if $owner}}<p><a id="to-alerts" href="/alerts">Alert details</a> · <a id="to-staging" href="/staging">Staging details</a></p>{{end}}
 </section>
@@ -48,8 +48,8 @@
     {{if eq .CI "failing"}}<a id="ci-{{.Name}}" href="{{.CIURL}}">{{template "status" "CI failing"}}</a>{{else if eq .CI "running"}}{{template "status" "CI running"}}{{else if and (eq .CI "passing") (not .App)}}{{template "status" "CI passing"}}{{else if not .App}}{{template "status" "No CI run"}}{{end}}
   </p>
   {{if .Reason}}<p>{{.Reason}}</p>{{end}}
-  <p class="meta">
-    {{if .Pulls}}<a id="pulls-{{.Name}}" href="{{.URL}}/pulls">{{len .Pulls}} open pull request{{if gt (len .Pulls) 1}}s{{end}}</a> ({{.ReadyPulls}} ready, {{.BlockedPulls}} blocked) · {{end}}
+  <p class="meta meta-row">
+    {{if .Pulls}}<span><a id="pulls-{{.Name}}" href="{{.URL}}/pulls">{{len .Pulls}} open pull request{{if gt (len .Pulls) 1}}s{{end}}</a> ({{.ReadyPulls}} ready, {{.BlockedPulls}} blocked)</span>{{end}}
     <span{{if .Stale}} class="warn"{{end}}>{{if .Stale}}Out of date, last updated {{else}}Updated {{end}}{{.Age}}</span>
   </p>
   {{range .Errors}}<p class="warn">{{.}}</p>{{end}}
