@@ -131,3 +131,13 @@ Template:
 **Decision:** Store runs, the ETag cache, the outbox, and small values in their own tables. Everything else about a repository is one JSON document in `repositories`, next to its visibility column.
 
 **Consequences:** Far less SQL, and one place where visibility is filtered. A query across alerts or pull requests happens in Go.
+
+## ADR-012: Fixed small subnets for the Compose projects
+
+**Status:** Accepted, 2026-12
+
+**Context:** The server's default Docker address pools are used up, so Compose could not create a network. Widening the pools needs a daemon restart, which would stop every container on the host.
+
+**Decision:** Staging uses `10.231.90.0/28` and production `10.231.90.16/28`. The production gateway `10.231.90.17` is the only trusted proxy.
+
+**Consequences:** No other container is touched, and the address that may set the client IP stays the same across releases. A new project on this host has to choose its own range.
