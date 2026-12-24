@@ -1,0 +1,94 @@
+# Operations
+
+How Shipwatch will be set up, deployed, and repaired. This is a plan until [milestone 3](plan.md#m3-deploy) is finished.
+
+## Configuration
+
+Secrets are stored only in the environment file on the server, never in Git.
+
+| Variable | Secret | Purpose |
+| --- | --- | --- |
+| `SHIPWATCH_ADDR` | | Listen address |
+| `SHIPWATCH_DATA_DIR` | | Directory for the database |
+| `SHIPWATCH_STATUS_FILE` | | Path to `status.json` |
+| `SHIPWATCH_TRUSTED_PROXIES` | | Addresses allowed to set the client IP |
+| `SHIPWATCH_GITHUB_TOKEN` | Yes | Read-only token |
+| `SHIPWATCH_WEBHOOK_SECRET` | Yes | Webhook signature |
+| `SHIPWATCH_ADMIN_HASH` | Yes | bcrypt hash of the password |
+| `SHIPWATCH_TOTP_SECRET` | Yes | One-time codes |
+| `SHIPWATCH_TELEGRAM_TOKEN`, `SHIPWATCH_TELEGRAM_CHAT_ID` | Yes | Notifications. Empty turns them off. |
+| `SHIPWATCH_NOTIFY` | | Enabled notification types |
+
+Without a GitHub token the application starts, answers `/healthz`, and shows that no source is configured. Without a password hash or one-time code secret, login is turned off.
+
+The list of repositories is part of the code, because each one needs a kind and a source.
+
+## GitHub token
+
+Create a fine-grained token for only the ten [monitored repositories](prd.md#monitored-repositories), with an expiry date and these **read-only** permissions:
+
+| Permission | Used for |
+| --- | --- |
+| Metadata | Required by GitHub |
+| Actions | Runs and jobs |
+| Commit statuses | Vercel result on pull requests |
+| Contents | Commits, comparison, workflow files, tags |
+| Dependabot alerts | Alerts |
+| Deployments | Vercel production version |
+| Pull requests | Pull requests and merge state |
+
+Add a calendar reminder before it expires.
+
+## Webhooks
+
+Create one in each of the five applications:
+
+| Setting | Value |
+| --- | --- |
+| Payload URL | `https://shipwatch.nexlabs.cloud/webhooks/github` |
+| Content type | `application/json` |
+| Secret | Same value as `SHIPWATCH_WEBHOOK_SECRET` |
+| SSL verification | On |
+| Events | Pushes, pull requests, workflow runs, workflow jobs |
+
+The Shipwatch token cannot create webhooks, so the owner does this once.
+
+## Deployment
+
+Shipwatch uses the same delivery path as the other server applications: CI, image, staging, production, record.
+
+| Item | Staging | Production |
+| --- | --- | --- |
+| Port on `127.0.0.1` | `18004` | `8004` |
+| Database adapter | `stateless` | `stateless` |
+| Stops after promotion | Yes | No |
+| Telegram and webhooks | Off | On |
+| Domain | None | `shipwatch.nexlabs.cloud` |
+
+Checked on 24 December 2026: nothing listened on port `8004`, and the domain already resolves to Cloudflare but has no virtual host. Check both ports and the domain again before setup.
+
+The container needs a volume for the database and a read-only mount of the exporter's directory.
+
+## Checks
+
+| Check | Expected |
+| --- | --- |
+| `GET /healthz` | `200` |
+| `GET /healthz/data` | `200`, or `503` when a main source is out of date |
+| Timer of the exporter | Active, with a new `generated_at` every minute |
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Server applications are Unknown | Exporter timer, age of `status.json`, and the mount |
+| Everything on GitHub is out of date | Token expiry and permissions, then the rate limit |
+| Updates take minutes instead of seconds | Recent deliveries in the webhook settings on GitHub, then Cloudflare |
+| No messages | `SHIPWATCH_NOTIFY`, waiting rows in the outbox, and the bot token |
+| A repository is missing on the public page | Its visibility. Unknown visibility is treated as private. |
+
+## Repair
+
+- **Damaged database:** stop the container, delete the file, and start again. It is loaded from GitHub.
+- **Leaked GitHub token or webhook secret:** revoke it on GitHub first, then replace it on the server and restart.
+- **Bad release:** use the *Rollback production* workflow, as for the other applications.

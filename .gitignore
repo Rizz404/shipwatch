@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.pem
+*.key
+/shipwatch
+/shipwatch.exe
+/status.json
+.impeccable/
