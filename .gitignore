@@ -9,4 +9,7 @@
 /shipwatch
 /shipwatch.exe
 /status.json
-.impeccable/
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/cache/
+.impeccable/config.local.json

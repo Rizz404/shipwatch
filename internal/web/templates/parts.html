@@ -2,7 +2,7 @@
 {{range .Off}}<p>Dependabot alerts are turned off for {{.}}.</p>{{end}}
 {{range .Errors}}<p class="warn">{{.}}</p>{{end}}
 {{if .Rows}}
-<div class="scroll"><table>
+<div class="scroll" tabindex="0" role="region" aria-label="Alerts table"><table>
   <thead><tr><th scope="col">Severity</th><th scope="col">Repository</th><th scope="col">Package</th><th scope="col">ID</th><th scope="col">Fixed in</th></tr></thead>
   <tbody>{{range .Rows}}
     <tr><td>{{template "status" .Severity}}</td><td>{{.Repo}}</td><td>{{.Package}}</td><td><a id="alert-{{.Repo}}-{{.ID}}-{{.Package}}" href="{{.URL}}">{{.ID}}</a></td><td>{{or .Fixed "no fix yet"}}</td></tr>
@@ -29,4 +29,16 @@
 
 {{define "sources"}}
 <p class="meta sources">{{range $i, $s := .}}{{if $i}} · {{end}}<span{{if .Stale}} class="warn"{{end}}>{{.Name}}: {{if .Stale}}out of date, {{end}}{{.Age}}</span>{{end}}</p>
+{{end}}
+
+{{define "route"}}
+<ol class="route" aria-label="Release path of {{.Name}}">
+  {{$repo := .Name}}{{range .Route}}
+  <li class="stop stop-{{.Class}}{{if .Leg}} leg-{{.Leg}}{{end}}">
+    <span class="stop-name">{{.Name}}</span>
+    <span class="stop-word">{{.Word}}</span>
+    {{if .Commit.URL}}<a id="{{.ID}}-commit-{{$repo}}" href="{{.Commit.URL}}"><code>{{.Commit.Short}}</code></a>{{end}}
+  </li>
+  {{end}}
+</ol>
 {{end}}

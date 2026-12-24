@@ -90,6 +90,7 @@ type RepoView struct {
 	State        string
 	StateURL     string
 	Reason       string
+	Route        []Stop
 	Attention    bool
 	Main, Live   Commit
 	Behind       string
@@ -236,6 +237,7 @@ func repoView(r store.Repo, runs []store.Run, tags []sync.Tag, now time.Time) Re
 		if r.Live().SHA != "" && r.BehindFor == r.Live().SHA+"..."+r.Main.SHA {
 			v.Behind = plural(r.BehindBy, "commit")
 		}
+		v.Route = route(state, v.Server, v.Main, v.Live, v.Behind)
 		v.StateURL = repoURL(r.Name) + "/actions"
 		run, found := stateRun(state, r.Main.SHA, runs)
 		if found {

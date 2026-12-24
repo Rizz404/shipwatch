@@ -10,6 +10,7 @@ import (
 	"log"
 	"net/http"
 	"net/netip"
+	"net/url"
 	"slices"
 	"strings"
 	"time"
@@ -25,7 +26,7 @@ var files embed.FS
 func pages() map[string]*template.Template {
 	out := map[string]*template.Template{}
 	funcs := template.FuncMap{"slug": func(s string) string { return strings.ReplaceAll(strings.ToLower(s), " ", "-") }}
-	for _, name := range []string{"overview", "repo", "pulls", "alerts", "staging", "login", "notfound"} {
+	for _, name := range []string{"overview", "repo", "pulls", "history", "alerts", "staging", "login", "notfound"} {
 		out[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(files, "templates/layout.html", "templates/parts.html", "templates/"+name+".html"))
 	}
 	return out
@@ -49,6 +50,8 @@ type page struct {
 	CSRF         string
 	LoginEnabled bool
 	Refresh      bool
+	Paused       bool
+	PauseURL     string
 	Data         any
 }
 
@@ -60,6 +63,7 @@ func (s *Server) Handler() http.Handler {
 	m.HandleFunc("GET /{$}", s.overview)
 	m.HandleFunc("GET /repos/{name}", s.repo)
 	m.HandleFunc("GET /pulls", s.pulls)
+	m.HandleFunc("GET /history", s.history)
 	m.HandleFunc("GET /alerts", s.owner(s.alerts))
 	m.HandleFunc("GET /staging", s.owner(s.staging))
 	m.HandleFunc("GET /login", s.loginPage)
@@ -106,10 +110,16 @@ func (s *Server) viewer(r *http.Request) (store.Viewer, session) {
 func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, name string, p page) {
 	viewer, sess := s.viewer(r)
 	p.Owner, p.CSRF, p.LoginEnabled = viewer == store.Owner, sess.csrf, s.Auth != nil
-	p.Path = r.URL.Path
-	if r.URL.RawQuery != "" {
-		p.Path += "?" + r.URL.RawQuery
+	p.Path = r.URL.RequestURI()
+	// Pausing is a plain link, so it works without a script of our own.
+	q := r.URL.Query()
+	if p.Refresh && q.Get("live") == "off" {
+		p.Refresh, p.Paused = false, true
+		q.Del("live")
+	} else {
+		q.Set("live", "off")
 	}
+	p.PauseURL = (&url.URL{Path: r.URL.Path, RawQuery: q.Encode()}).String()
 	// A refresh of an owner's page after the session ended reloads the whole page,
 	// so private repositories never just disappear from it.
 	if r.Header.Get("X-Owner") == "1" && !p.Owner {

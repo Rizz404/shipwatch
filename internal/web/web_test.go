@@ -104,7 +104,7 @@ func (f fixture) login(t *testing.T) *http.Cookie {
 }
 
 var publicRoutes = []string{"/", "/repos/open-app", "/repos/zzz-hidden-app", "/repos/" + sync.PlatformRepo, "/repos/nothing",
-	"/pulls", "/pulls?author=dependabot", "/alerts", "/staging", "/login", "/healthz", "/healthz/data", "/nope", "/static/app.css"}
+	"/pulls", "/pulls?author=dependabot", "/history", "/?live=off", "/alerts", "/staging", "/login", "/healthz", "/healthz/data", "/nope", "/static/app.css"}
 
 func TestVisitorsNeverSeePrivateRepositories(t *testing.T) {
 	f := newFixture(t)
@@ -177,6 +177,18 @@ func TestOwnerSeesEverythingAndTitlesAreEscaped(t *testing.T) {
 		if strings.Contains(w.Body.String(), "<script>alert") {
 			t.Error(path, "title not escaped")
 		}
+	}
+}
+
+func TestPauseStopsTheRefresh(t *testing.T) {
+	f := newFixture(t)
+	live := f.do("GET", "/pulls?author=dependabot", nil, nil).Body.String()
+	if !strings.Contains(live, "hx-trigger") || !strings.Contains(live, "/pulls?author=dependabot&amp;live=off") {
+		t.Error(live)
+	}
+	paused := f.do("GET", "/pulls?author=dependabot&live=off", nil, nil).Body.String()
+	if strings.Contains(paused, "hx-trigger") || !strings.Contains(paused, "Resume updates") || !strings.Contains(paused, "href=\"/pulls?author=dependabot\"") {
+		t.Error(paused)
 	}
 }
 

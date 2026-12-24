@@ -1,0 +1,33 @@
+{{define "content"}}
+<h1>History</h1>
+<p class="lead">Runs on <code>main</code> over the last 90 days, by week. Cancelled and skipped runs are left out.</p>
+{{range .Data}}
+<section class="history" aria-labelledby="h-{{.Name}}">
+  <h2 id="h-{{.Name}}"><a href="/repos/{{.Name}}">{{.Name}}</a></h2>
+  {{if .Runs}}
+  <p class="meta">{{.Runs}} runs · {{.Failed}} failed ({{.Rate}}%) · {{.Reruns}} passed only after a rerun</p>
+  <div class="charts">
+    <figure>
+      <figcaption>Median duration <span class="meta">top {{.MaxMedian}}</span></figcaption>
+      <svg class="chart" viewBox="0 0 256 56" role="img" aria-label="{{.DurationSummary}}" preserveAspectRatio="none">
+        {{range .DurationBars}}<rect x="{{.X}}" y="{{.Y}}" width="16" height="{{.Height}}"/>{{end}}
+      </svg>
+    </figure>
+    <figure>
+      <figcaption>Failure rate <span class="meta">top {{.MaxRate}}%</span></figcaption>
+      <svg class="chart chart-failures" viewBox="0 0 256 56" role="img" aria-label="{{.RateSummary}}" preserveAspectRatio="none">
+        {{range .RateBars}}<rect x="{{.X}}" y="{{.Y}}" width="16" height="{{.Height}}"/>{{end}}
+      </svg>
+    </figure>
+  </div>
+  <details>
+    <summary>Weekly figures for {{.Name}}</summary>
+    <div class="scroll"><table class="figures">
+      <thead><tr><th scope="col">Week of</th><th scope="col">Runs</th><th scope="col">Median</th><th scope="col">Failed</th><th scope="col">After a rerun</th></tr></thead>
+      <tbody>{{range .Weeks}}<tr><th scope="row">{{.Label}}</th>{{if .Runs}}<td>{{.Runs}}</td><td>{{.Duration}}</td><td>{{.Failed}} ({{.Rate}}%)</td><td>{{.Reruns}}</td>{{else}}<td colspan="4">no runs</td>{{end}}</tr>{{end}}</tbody>
+    </table></div>
+  </details>
+  {{else}}<p>No completed runs on main in the last 90 days.</p>{{end}}
+</section>
+{{else}}<p>No data has been loaded yet.</p>{{end}}
+{{end}}

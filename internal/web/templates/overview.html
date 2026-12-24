@@ -1,20 +1,21 @@
 {{define "content"}}{{$owner := .Owner}}{{with .Data}}
-<h1>Overview</h1>
-{{if .Applications}}<p class="lead">{{.UpToDate}} of {{.Applications}} applications run <code>main</code> in production.</p>{{end}}
+{{if .Applications}}<h1>{{.UpToDate}} of {{.Applications}} applications run <code>main</code> in production</h1>
+{{else}}<h1>No data has been loaded yet</h1>{{end}}
 
 <section aria-labelledby="attention-h">
   <h2 id="attention-h">Needs attention</h2>
   {{if .Attention}}
   <ul class="rows">{{range .Attention}}{{template "repo-row" .}}{{end}}</ul>
   {{else if .Quiet}}<p>Nothing needs attention.</p>
-  {{else}}<p>No data has been loaded yet.</p>{{end}}
+  {{else}}<p>Shipwatch has not loaded any repository. This page fills in by itself once it does.</p>{{end}}
 </section>
 
 {{if .Running}}
 <section aria-labelledby="running-h">
   <h2 id="running-h">Running now</h2>
   <ul class="rows">{{range .Running}}
-    <li><a id="run-{{.ID}}" href="{{.URL}}">{{.Repo}}: {{.Name}}</a> <span class="meta">{{.Branch}} · {{.Result}}{{if .Job}} · job {{.Job}}{{end}} · started {{.Age}}</span></li>
+    <li><p class="row-head">{{template "status" .Result}} <a id="run-{{.ID}}" href="{{.URL}}">{{.Repo}}: {{.Name}}</a></p>
+    <p class="meta">{{.Branch}}{{if .Job}} · job {{.Job}}{{end}} · started {{.Age}}</p></li>
   {{end}}</ul>
 </section>
 {{end}}
@@ -40,7 +41,7 @@
 {{end}}{{end}}
 
 {{define "repo-row"}}
-<li>
+<li class="repo">
   <p class="row-head">
     <a id="repo-{{.Name}}" class="name" href="/repos/{{.Name}}">{{.Name}}</a>
     {{if .App}}<a id="state-{{.Name}}" href="{{.StateURL}}">{{template "status" .State}}</a>{{end}}
@@ -48,14 +49,10 @@
   </p>
   {{if .Reason}}<p>{{.Reason}}</p>{{end}}
   <p class="meta">
-    {{if .App}}
-      {{if .Live.URL}}production <a id="live-{{.Name}}" href="{{.Live.URL}}"><code>{{.Live.Short}}</code></a>{{else}}production unknown{{end}}
-      {{if .Behind}} · {{.Behind}} behind main{{else}} · distance to main unknown{{end}} ·
-    {{end}}
     {{if .Pulls}}<a id="pulls-{{.Name}}" href="{{.URL}}/pulls">{{len .Pulls}} open pull request{{if gt (len .Pulls) 1}}s{{end}}</a> ({{.ReadyPulls}} ready, {{.BlockedPulls}} blocked) · {{end}}
-    <span{{if .Stale}} class="warn"{{end}}>{{if .Stale}}Out of date, last {{else}}Updated {{end}}{{.Age}}</span>
+    <span{{if .Stale}} class="warn"{{end}}>{{if .Stale}}Out of date, last updated {{else}}Updated {{end}}{{.Age}}</span>
   </p>
   {{range .Errors}}<p class="warn">{{.}}</p>{{end}}
+  {{if .Route}}{{template "route" .}}{{end}}
 </li>
 {{end}}
-
