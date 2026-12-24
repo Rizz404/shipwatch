@@ -17,7 +17,7 @@ concurrency:
 jobs:
   rollback:
     if: github.ref == 'refs/heads/main'
-    uses: Rizz404/platform-workflows/.github/workflows/rollback.yaml@4c5795c4bcbe34bddd3390ca26895c87e2763bad # v0.8.2
+    uses: Rizz404/platform-workflows/.github/workflows/rollback.yaml@64773c8636d4be314aa4bc0c4f410fc9dae6a48d # v0.9.0
     secrets:
       CD_SSH_KEY: ${{ secrets.CD_SSH_KEY }}
       CD_KNOWN_HOSTS: ${{ secrets.CD_KNOWN_HOSTS }}
@@ -25,7 +25,7 @@ jobs:
   record:
     needs: rollback
     if: needs.rollback.result == 'success'
-    uses: Rizz404/platform-workflows/.github/workflows/deployment-record.yaml@4c5795c4bcbe34bddd3390ca26895c87e2763bad # v0.8.2
+    uses: Rizz404/platform-workflows/.github/workflows/deployment-record.yaml@64773c8636d4be314aa4bc0c4f410fc9dae6a48d # v0.9.0
     with:
       evidence: ${{ needs.rollback.outputs.evidence }}
     secrets:
