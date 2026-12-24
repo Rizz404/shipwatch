@@ -12,7 +12,9 @@ import (
 	"github.com/Rizz404/shipwatch/internal/sync"
 )
 
-const maxWebhookBody = 25 << 20 // GitHub's own limit for a delivery
+// Real deliveries are far smaller. The body is read before the signature is known, so
+// this also bounds what a stranger can make the server hold; polling covers a larger one.
+const maxWebhookBody = 5 << 20
 
 // Webhook only marks a repository for refresh. The payload is never stored: sync reads
 // the current state from the API, so a lost or repeated delivery cannot make it wrong.

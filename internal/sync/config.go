@@ -21,6 +21,7 @@ var Targets = []Target{
 	{"inventory-api", release.Server, true},
 	{"inventory-web", release.Server, true},
 	{"my-own-portfolio", release.Vercel, true},
+	{"shipwatch", release.Server, false},
 	{PlatformRepo, release.Platform, false},
 	{"centralized-monitoring", release.Platform, false},
 	{"platform-infra", release.Platform, false},

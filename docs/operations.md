@@ -1,6 +1,6 @@
 # Operations
 
-How Shipwatch will be set up, deployed, and repaired. This is a plan until [milestone 3](plan.md#m3-deploy) is finished.
+How Shipwatch is set up, deployed, and repaired.
 
 ## Configuration
 
@@ -26,7 +26,7 @@ The list of repositories is part of the code, because each one needs a kind and 
 
 ## GitHub token
 
-Create a fine-grained token for only the ten [monitored repositories](prd.md#monitored-repositories), with an expiry date and these **read-only** permissions:
+Create a fine-grained token for only the [monitored repositories](prd.md#monitored-repositories), with an expiry date and these **read-only** permissions:
 
 | Permission | Used for |
 | --- | --- |
@@ -42,7 +42,7 @@ Add a calendar reminder before it expires.
 
 ## Webhooks
 
-Create one in each of the five applications:
+Each of the five applications that the table marks as webhook has one, created on 24 December 2026:
 
 | Setting | Value |
 | --- | --- |
@@ -52,7 +52,7 @@ Create one in each of the five applications:
 | SSL verification | On |
 | Events | Pushes, pull requests, workflow runs, workflow jobs |
 
-The Shipwatch token cannot create webhooks, so the owner does this once.
+The Shipwatch token cannot create webhooks, so they are made with the owner's GitHub login. Shipwatch itself is polled.
 
 ## Deployment
 
@@ -66,9 +66,21 @@ Shipwatch uses the same delivery path as the other server applications: CI, imag
 | Telegram and webhooks | Off | On |
 | Domain | None | `shipwatch.nexlabs.cloud` |
 
-Checked on 24 December 2026: nothing listened on port `8004`, and the domain already resolves to Cloudflare but has no virtual host. Check both ports and the domain again before setup.
+The container has a volume for the database and a read-only mount of `/var/lib/platform-status`.
 
-The container needs a volume for the database and a read-only mount of the exporter's directory.
+### On the server
+
+| Path | Content |
+| --- | --- |
+| `/opt/shipwatch` | Production Compose file and `.env` with the secrets |
+| `/srv/platform-staging/shipwatch` | Staging Compose file and `.env` |
+| `/opt/platform-cd/config/shipwatch/` | Trusted runtime configuration |
+| `/var/www/vhosts/system/shipwatch.nexlabs.cloud/conf/vhost_nginx.conf` | Reverse proxy to port `8004` |
+| `/var/lib/platform-status/status.json` | Written by `platform-cd-status.timer` |
+
+The domain is a Plesk subdomain of `nexlabs.cloud` with PHP and proxy mode off and the Cloudflare origin certificate. The Compose files fix the subnets ([ADR-012](decisions.md#adr-012-fixed-small-subnets-for-the-compose-projects)). The executor does not copy Compose files, so a change to one must also be copied to the server.
+
+uptime-monitor checks `https://shipwatch.nexlabs.cloud/healthz/data` every minute with the monitor **Shipwatch data**.
 
 ## Checks
 
@@ -85,7 +97,7 @@ The container needs a volume for the database and a read-only mount of the expor
 | Server applications are Unknown | Exporter timer, age of `status.json`, and the mount |
 | Everything on GitHub is out of date | Token expiry and permissions, then the rate limit |
 | Updates take minutes instead of seconds | Recent deliveries in the webhook settings on GitHub, then Cloudflare |
-| No messages | `SHIPWATCH_NOTIFY`, waiting rows in the outbox, and the bot token |
+| No messages | The container log. `chat not found` means the owner has not pressed **Start** in the bot chat, or the chat ID is wrong. Then `SHIPWATCH_NOTIFY`, waiting rows in the outbox, and the bot token |
 | A repository is missing on the public page | Its visibility. Unknown visibility is treated as private. |
 
 ## Repair

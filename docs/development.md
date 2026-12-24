@@ -11,7 +11,7 @@ How the code is organized and tested.
 ## Structure
 
 ```text
-main.go              Start-up, configuration, and commands
+main.go, serve.go    Start-up, configuration, and commands
 internal/github/     API client: ETag, paging, rate limits
 internal/sync/       When to load what, and the refresh queue
 internal/store/      SQLite schema and queries
