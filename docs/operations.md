@@ -17,7 +17,8 @@ Secrets are stored only in the environment file on the server, never in Git.
 | `SHIPWATCH_ADMIN_HASH` | Yes | bcrypt hash of the password |
 | `SHIPWATCH_TOTP_SECRET` | Yes | One-time codes |
 | `SHIPWATCH_TELEGRAM_TOKEN`, `SHIPWATCH_TELEGRAM_CHAT_ID` | Yes | Notifications. Empty turns them off. |
-| `SHIPWATCH_NOTIFY` | | Enabled notification types |
+| `SHIPWATCH_NOTIFY` | | Comma-separated types: `release`, `ci`, `alert`, `success`. Empty means all, `none` means no message. |
+| `SHIPWATCH_PUBLIC_URL` | | Address used in messages. Default `https://shipwatch.nexlabs.cloud` |
 
 Without a GitHub token the application starts, answers `/healthz`, and shows that no source is configured. Without a password hash or one-time code secret, login is turned off.
 
