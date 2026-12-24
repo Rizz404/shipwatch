@@ -111,3 +111,23 @@ Template:
 **Decision:** Use a fine-grained token with read-only permissions for the ten repositories. Webhooks are created once per application by the owner.
 
 **Consequences:** Simple to set up. The token expires and must be renewed by hand, and a new repository must be added to it. Move to a GitHub App if either becomes a burden.
+
+## ADR-010: Hand-written CSS without a build step
+
+**Status:** Accepted, 2026-12
+
+**Context:** `access-gate` builds CSS with Tailwind, which needs Node.js and a committed output file. Shipwatch has seven templates.
+
+**Decision:** Write one plain CSS file and embed it. There is no Node.js anywhere in the build.
+
+**Consequences:** One toolchain, no generated file to keep in step, and a smaller image to scan. Styles are reused through class names that are maintained by hand.
+
+## ADR-011: One document per repository in the cache
+
+**Status:** Accepted, 2026-12
+
+**Context:** The plan had a table for each kind of data. All of it except runs is read and replaced per repository, never queried across repositories.
+
+**Decision:** Store runs, the ETag cache, the outbox, and small values in their own tables. Everything else about a repository is one JSON document in `repositories`, next to its visibility column.
+
+**Consequences:** Far less SQL, and one place where visibility is filtered. A query across alerts or pull requests happens in Go.

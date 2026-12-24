@@ -1,0 +1,19 @@
+/* Plain styling until the design milestone. */
+:root { color-scheme: light dark; }
+body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 60rem; margin: 0 auto; padding: 0 1rem 3rem; }
+header, header nav, .row-head, .totals { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { position: static; }
+.rows { list-style: none; padding: 0; }
+.rows li { border-top: 1px solid; padding: 0.5rem 0; }
+.rows p { margin: 0.25rem 0; }
+.name { font-weight: 600; }
+.status { border: 1px solid; border-radius: 0.25rem; padding: 0 0.4rem; white-space: nowrap; }
+.warn { font-weight: 600; }
+.meta { font-size: 0.875rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-top: 1px solid; padding: 0.4rem; text-align: left; vertical-align: top; }
+.login { display: grid; gap: 0.5rem; max-width: 18rem; }
+input, button { font: inherit; padding: 0.4rem; }
+a { overflow-wrap: anywhere; }

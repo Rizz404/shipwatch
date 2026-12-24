@@ -1,0 +1,36 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"historyCacheSize":0}'>
+<title>{{.Title}} · Shipwatch</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" href="/">Shipwatch</a>
+  <nav aria-label="Main">
+    <a href="/"{{if eq .Nav "overview"}} aria-current="page"{{end}}>Overview</a>
+    <a href="/pulls"{{if eq .Nav "pulls"}} aria-current="page"{{end}}>Pull requests</a>
+    {{if .Owner}}
+    <a href="/alerts"{{if eq .Nav "alerts"}} aria-current="page"{{end}}>Alerts</a>
+    <a href="/staging"{{if eq .Nav "staging"}} aria-current="page"{{end}}>Staging</a>
+    {{end}}
+  </nav>
+  {{if .Owner}}
+  <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="quiet-button">Sign out</button></form>
+  {{else if .LoginEnabled}}
+  <a class="signin" href="/login">Sign in</a>
+  {{end}}
+</header>
+<main id="main"{{if .Refresh}} hx-get="{{.Path}}" hx-trigger="every 15s" hx-select="#main > *" hx-swap="innerHTML"{{if .Owner}} hx-headers='{"X-Owner":"1"}'{{end}}{{end}}>
+{{template "content" .}}
+</main>
+</body>
+</html>{{end}}
+
+{{define "status"}}<span class="status status-{{slug .}}">{{.}}</span>{{end}}

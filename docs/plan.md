@@ -33,11 +33,11 @@ Load data from GitHub and work out release states. No pages yet.
 
 ### M2: Show
 
-- [ ] Overview, repository, and pull request pages
-- [ ] Login with password and one-time code
-- [ ] Alert and staging pages for the owner, totals for visitors
-- [ ] Data age and source errors
-- [ ] `/healthz` and `/healthz/data`
+- [x] Overview, repository, and pull request pages
+- [x] Login with password and one-time code
+- [x] Alert and staging pages for the owner, totals for visitors
+- [x] Data age and source errors
+- [x] `/healthz` and `/healthz/data`
 
 **Covers:** O1–O4, P1, P2, Q1, Q2, S1, G1–G3, A1–A4, X3.
 **Done when:** all pages work with plain styling, and the test that requests every public route finds no trace of a private repository.

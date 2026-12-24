@@ -128,7 +128,7 @@ func TestSyncAll(t *testing.T) {
 	if len(runs) != 1 || runs[0].Job != "Scan" || runs[0].Step != "Enforce vulnerability policy" {
 		t.Fatal(runs)
 	}
-	got := release.Decide(release.Facts{Kind: shop.Kind, Main: shop.Main, Production: shop.Live(), Staging: shop.Staging.Version, Runs: store.Rules(runs)}, now)
+	got := shop.State(runs, now)
 	if got != release.Held {
 		t.Fatal(got)
 	}

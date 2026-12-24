@@ -1,0 +1,17 @@
+{{define "content"}}{{with .Data}}
+<h1>Pull requests</h1>
+<p>
+  <a id="filter-all" href="/pulls"{{if not .Dependabot}} aria-current="true"{{end}}>All</a> ·
+  <a id="filter-dependabot" href="/pulls?author=dependabot"{{if .Dependabot}} aria-current="true"{{end}}>Dependabot only</a>
+</p>
+{{if .Pulls}}
+<ul class="rows">{{range .Pulls}}
+  <li>
+    <p class="row-head">{{template "status" .Status}} <a id="pull-{{.Repo}}-{{.Number}}" class="name" href="{{.URL}}">{{.Repo}} #{{.Number}}</a></p>
+    <p>{{.Title}}</p>
+    <p class="meta">{{.Author}}{{if .Dependabot}} · Dependabot{{end}} · updated {{.Age}}</p>
+  </li>
+{{end}}</ul>
+{{else}}<p>No open pull requests.</p>{{end}}
+{{template "sources" .Sources}}
+{{end}}{{end}}

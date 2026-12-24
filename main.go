@@ -68,7 +68,7 @@ func status(ctx context.Context, out io.Writer) error {
 			return err
 		}
 		rules := store.Rules(runs)
-		state := string(release.Decide(release.Facts{Kind: r.Kind, Main: r.Main, Production: r.Live(), Staging: r.Staging.Version, Runs: rules}, now))
+		state := string(r.State(runs, now))
 		if state == "" {
 			state = "-"
 		}
@@ -124,8 +124,14 @@ func main() {
 	}
 	var err error
 	switch cmd {
+	case "serve":
+		err = serve(context.Background())
 	case "status":
 		err = status(context.Background(), os.Stdout)
+	case "hash":
+		err = hashPassword()
+	case "totp":
+		printTOTP()
 	default:
 		log.Fatal("usage: shipwatch serve|status|hash|totp")
 	}
