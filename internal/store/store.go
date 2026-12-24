@@ -124,6 +124,11 @@ func (r Repo) Live() release.Version {
 	return r.Production.Version
 }
 
+// State applies the release rules to the stored facts. Pages and notifications both use it.
+func (r Repo) State(runs []Run, now time.Time) release.State {
+	return release.Decide(release.Facts{Kind: r.Kind, Main: r.Main, Production: r.Live(), Staging: r.Staging.Version, Runs: Rules(runs)}, now)
+}
+
 type Run struct {
 	release.Run
 	ID            int64     `json:"id"`

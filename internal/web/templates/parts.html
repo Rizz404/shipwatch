@@ -1,0 +1,32 @@
+{{define "alert-list"}}
+{{range .Off}}<p>Dependabot alerts are turned off for {{.}}.</p>{{end}}
+{{range .Errors}}<p class="warn">{{.}}</p>{{end}}
+{{if .Rows}}
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Severity</th><th scope="col">Repository</th><th scope="col">Package</th><th scope="col">ID</th><th scope="col">Fixed in</th></tr></thead>
+  <tbody>{{range .Rows}}
+    <tr><td>{{template "status" .Severity}}</td><td>{{.Repo}}</td><td>{{.Package}}</td><td><a id="alert-{{.Repo}}-{{.ID}}-{{.Package}}" href="{{.URL}}">{{.ID}}</a></td><td>{{or .Fixed "no fix yet"}}</td></tr>
+  {{end}}</tbody>
+</table></div>
+{{else if and (not .Off) (not .Errors)}}<p>No open alerts.</p>{{end}}
+{{end}}
+
+{{define "staging-list"}}
+{{if .}}
+<ul class="rows">{{range .}}
+  <li>
+    <p class="row-head"><a id="staging-{{.Repo}}-{{.Environment}}" class="name" href="/repos/{{.Repo}}">{{.Repo}}</a> {{.Environment}}
+      {{if .Running}}{{template "status" "running"}}{{else}}{{template "status" "stopped"}}{{end}}
+      {{if .TooLong}}{{template "status" "running too long"}}{{end}}
+      {{if .Pending}}{{template "status" "unfinished transaction"}}{{end}}</p>
+    <p class="meta">{{if .Commit.URL}}commit <a id="staging-commit-{{.Repo}}-{{.Environment}}" href="{{.Commit.URL}}"><code>{{.Commit.Short}}</code></a> · {{end}}{{if .Since}}started {{.Since}} · {{end}}<span{{if .Stale}} class="warn"{{end}}>{{if .Stale}}out of date, {{end}}reported {{.Age}}</span></p>
+    {{if .Pending}}<p class="warn">Deployments are blocked until the operator resolves this transaction.</p>{{end}}
+    {{if .TooLong}}<p class="warn">The server stops idle staging after about an hour, so cleanup failed or was blocked.</p>{{end}}
+  </li>
+{{end}}</ul>
+{{else}}<p>The server has not reported any staging environment.</p>{{end}}
+{{end}}
+
+{{define "sources"}}
+<p class="meta sources">{{range $i, $s := .}}{{if $i}} · {{end}}<span{{if .Stale}} class="warn"{{end}}>{{.Name}}: {{if .Stale}}out of date, {{end}}{{.Age}}</span>{{end}}</p>
+{{end}}

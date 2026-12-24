@@ -93,15 +93,11 @@ SQLite in WAL mode on a named volume. One process writes.
 
 | Table | Holds |
 | --- | --- |
-| `repositories` | Name, visibility, `main` commit, last successful sync per source |
-| `runs` | Runs of the last 90 days |
-| `jobs` | Jobs and the failed step, for running and failed runs only |
-| `pulls` | Open pull requests |
-| `alerts` | Open Dependabot alerts |
-| `workflow_pins` | `platform-workflows` commits used per repository |
-| `targets` | Last server and Vercel state per environment |
-| `http_cache` | `ETag` per request |
+| `repositories` | Name, visibility, and one document with everything else about the repository ([ADR-011](decisions.md#adr-011-one-document-per-repository-in-the-cache)) |
+| `runs` | Runs of the last 90 days, with the running or failed job and step |
+| `http_cache` | `ETag` and answer per request |
 | `outbox` | Notifications with a unique key and their delivery state |
+| `meta` | Small values such as the `platform-workflows` tags |
 
 Everything can be loaded again from its source. See [ADR-006](decisions.md#adr-006-the-database-can-be-rebuilt) for how schema changes work.
 

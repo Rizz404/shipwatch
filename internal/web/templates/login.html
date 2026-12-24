@@ -1,0 +1,14 @@
+{{define "content"}}
+<h1>Sign in</h1>
+{{if .LoginEnabled}}
+{{if .Data}}<p class="warn" role="alert">{{.Data}}</p>{{end}}
+<form class="login" method="post" action="/login">
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <label for="code">One-time code</label>
+  <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required aria-describedby="code-help">
+  <p id="code-help" class="meta">Six digits from the authenticator app.</p>
+  <button>Sign in</button>
+</form>
+{{else}}<p>Signing in is turned off because no password or one-time code is configured.</p>{{end}}
+{{end}}

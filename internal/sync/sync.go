@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	stdsync "sync"
 	"time"
 
 	"github.com/Rizz404/shipwatch/internal/github"
@@ -46,6 +47,9 @@ type Syncer struct {
 	Targets    []Target
 	StatusFile string
 	Now        func() time.Time
+
+	mu     stdsync.Mutex
+	urgent map[string]bool
 }
 
 // All loads every repository and the status file once.
@@ -58,13 +62,17 @@ func (s *Syncer) All(ctx context.Context) error {
 		}
 	} else {
 		for _, t := range s.Targets {
-			errs = append(errs, s.Store.Update(t.Name, func(r *store.Repo) {
-				r.Kind, r.GitHubError = t.Kind, "no GitHub token is configured"
-			}))
+			errs = append(errs, s.noToken(t))
 		}
 	}
 	errs = append(errs, s.Store.Prune(s.Now()))
 	return errors.Join(errs...)
+}
+
+func (s *Syncer) noToken(t Target) error {
+	return s.Store.Update(t.Name, func(r *store.Repo) {
+		r.Kind, r.GitHubError = t.Kind, "no GitHub token is configured"
+	})
 }
 
 // Repo loads one repository from GitHub. A failure is stored with the repository,
@@ -116,7 +124,7 @@ func (s *Syncer) load(ctx context.Context, r *store.Repo) error {
 	if err := s.GitHub.Get(ctx, base, &info); err != nil {
 		var api *github.Error
 		// Refused or gone: the visibility is no longer certain.
-		if errors.As(err, &api) && (api.Status == http.StatusNotFound || api.Status == http.StatusForbidden || api.Status == http.StatusUnauthorized) {
+		if errors.As(err, &api) && (api.Status == http.StatusNotFound || api.Status == http.StatusForbidden) {
 			r.Public = false
 		}
 		return err
