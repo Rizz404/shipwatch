@@ -17,12 +17,12 @@ func TestRoute(t *testing.T) {
 		return strings.Join(out, " ")
 	}
 	for name, c := range map[string]struct{ got, want string }{
-		"up to date": {draw(release.UpToDate, true, "0 commits"), "main:newest commit:done:done staging:passed:done:done production:runs main:done:"},
-		"held":       {draw(release.Held, true, "2 commits"), "main:newest commit:done:done staging:passed:done:broken production:2 commits behind:stopped:"},
-		"releasing":  {draw(release.Releasing, true, ""), "main:newest commit:done:moving staging:releasing:moving: production:waiting:unknown:"},
-		"failed":     {draw(release.Failed, true, ""), "main:newest commit:done:failed staging:release failed:failed: production:not updated:unknown:"},
-		"unknown":    {draw(release.Unknown, true, ""), "main:newest commit:done: staging:unknown:unknown: production:unknown:unknown:"},
-		"vercel":     {draw(release.Behind, false, "1 commit"), "main:newest commit:done:broken production:1 commit behind:stopped:"},
+		"up to date":         {draw(release.UpToDate, true, "0 commits"), "main:newest commit:done:done staging:passed:done:done production:runs main:done:"},
+		"held":               {draw(release.Held, true, "2 commits"), "main:newest commit:done:done staging:passed:done:broken production:2 commits behind:stopped:"},
+		"releasing":          {draw(release.Releasing, true, ""), "main:newest commit:done:moving staging:releasing:moving: production:waiting:unknown:"},
+		"failed":             {draw(release.Failed, true, ""), "main:newest commit:done:failed staging:release failed:failed: production:not updated:unknown:"},
+		"unknown":            {draw(release.Unknown, true, ""), "main:newest commit:done: staging:unknown:unknown: production:unknown:unknown:"},
+		"vercel":             {draw(release.Behind, false, "1 commit"), "main:newest commit:done:broken production:1 commit behind:stopped:"},
 		"vercel failed":      {draw(release.Failed, false, "1 commit"), "main:newest commit:done:failed production:release failed, 1 commit behind:failed:"},
 		"vercel rolled back": {draw(release.RolledBack, true, "2 commits"), "main:newest commit:done:broken staging:unknown:unknown: production:rolled back, 2 commits behind:stopped:"},
 		"releasing behind":   {draw(release.Releasing, false, "3 commits"), "main:newest commit:done:moving production:waiting, 3 commits behind:unknown:"},

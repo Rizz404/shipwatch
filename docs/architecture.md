@@ -113,7 +113,7 @@ A crash between sending and saving can cause one repeated message. That is prefe
 
 ## Web
 
-Pages are rendered on the server. htmx reloads the changing part every 15 seconds. Charts are SVG made on the server, without a chart library. All assets are embedded in the binary.
+Pages are rendered on the server. htmx reloads the changing part every 15 seconds, and a link pauses it. Charts are SVG made on the server, without a chart library. All assets are embedded in the binary, and the style sheet address changes with its content.
 
 | Route | Visitor | Owner |
 | --- | --- | --- |

@@ -9,11 +9,7 @@
   {{if .Reason}}<p>{{.Reason}}</p>{{end}}
   {{if .Route}}{{template "route" .}}{{end}}
   <dl class="facts">
-    <div><dt>main</dt><dd>{{if .Main.URL}}<a id="main-commit" href="{{.Main.URL}}"><code>{{.Main.Short}}</code></a>{{else}}unknown{{end}}</dd></div>
-    {{if .App}}
-    <div><dt>production</dt><dd>{{if .Live.URL}}<a id="live-commit" href="{{.Live.URL}}"><code>{{.Live.Short}}</code></a>{{else}}unknown{{end}}</dd></div>
-    <div><dt>behind main</dt><dd>{{if .Behind}}{{.Behind}}{{else}}unknown{{end}}</dd></div>
-    {{end}}
+    {{if not .App}}<div><dt>main</dt><dd>{{if .Main.URL}}<a id="main-commit" href="{{.Main.URL}}"><code>{{.Main.Short}}</code></a>{{else}}unknown{{end}}</dd></div>{{end}}
     <div><dt>CI on main</dt><dd><a id="ci" href="{{.CIURL}}">{{or .CI "no run"}}</a></dd></div>
     <div><dt>platform-workflows</dt><dd>
       {{range .Workflows}}<span><code>{{.Label}}</code>{{if .Old}} {{template "status" "newer tag exists"}}{{end}}</span> {{else}}not used{{end}}
@@ -32,7 +28,7 @@
 <section aria-labelledby="runs-h">
   <h2 id="runs-h">Recent runs</h2>
   {{if .Recent}}
-  <div class="scroll" tabindex="0" role="region" aria-label="Recent runs table"><table>
+  <div id="runs-table" class="scroll" tabindex="0" role="region" aria-label="Recent runs table"><table>
     <thead><tr><th scope="col">Run</th><th scope="col">Result</th><th scope="col">Branch</th><th scope="col">When</th></tr></thead>
     <tbody>{{range .Recent}}
       <tr><td><a id="run-{{.ID}}" href="{{.URL}}">{{.Name}}</a><br><span class="meta">{{.Title}}</span></td>

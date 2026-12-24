@@ -34,6 +34,7 @@ type RepoHistory struct {
 	MaxRate                      int
 	DurationBars, RateBars       []Bar
 	DurationSummary, RateSummary string
+	From, To                     string // first and last week
 }
 
 func duration(d time.Duration) string {
@@ -126,6 +127,7 @@ func history(name string, runs []store.Run, now time.Time) RepoHistory {
 		h.MaxRate = max(h.MaxRate, w.Rate)
 	}
 	h.Rate, h.MaxMedian = percent(h.Failed, h.Runs), duration(maxMedian)
+	h.From, h.To = h.Weeks[0].Label, h.Weeks[historyWeeks-1].Label
 	h.DurationBars, h.RateBars = bars(medians), bars(rates)
 	h.DurationSummary = fmt.Sprintf("Weekly median duration of %s over %d weeks, highest %s", name, historyWeeks, h.MaxMedian)
 	h.RateSummary = fmt.Sprintf("Weekly failure rate of %s over %d weeks, highest %d percent", name, historyWeeks, h.MaxRate)

@@ -141,3 +141,13 @@ Template:
 **Decision:** Staging uses `10.231.90.0/28` and production `10.231.90.16/28`. The production gateway `10.231.90.17` is the only trusted proxy.
 
 **Consequences:** No other container is touched, and the address that may set the client IP stays the same across releases. A new project on this host has to choose its own range.
+
+## ADR-013: Highway wayfinding in charcoal
+
+**Status:** Accepted, 2026-12
+
+**Context:** The owner compared three directions: road signs, a departure board, and the common white dashboard. The road signs were built first in guide-sign green, and the owner then compared four theme colours.
+
+**Decision:** Use the road-sign direction with a charcoal theme. Green means healthy and nothing else. The details are in [DESIGN.md](../DESIGN.md).
+
+**Consequences:** State colours stand out against a neutral frame. The Overpass fonts are embedded in the binary, about 120 KB.
