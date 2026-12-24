@@ -3,6 +3,7 @@ package notify
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/Rizz404/shipwatch/internal/release"
 	"github.com/Rizz404/shipwatch/internal/store"
+	"github.com/Rizz404/shipwatch/internal/sync"
 )
 
 // Event types, as named in SHIPWATCH_NOTIFY.
@@ -102,11 +104,50 @@ func (n *Notifier) Check() error {
 	return nil
 }
 
-func (n *Notifier) add(kind, key, text string, now time.Time) error {
+func (n *Notifier) add(kind, key string, m Message, now time.Time) error {
 	if !n.Enabled[kind] {
 		return nil
 	}
-	return n.Store.Enqueue(key, text, now)
+	b, err := json.Marshal(m)
+	if err != nil {
+		return err
+	}
+	return n.Store.Enqueue(key, string(b), now)
+}
+
+// card builds a message: the first line is what a lock screen shows, so it names repository and state.
+func card(square, name, state string, lines ...string) string {
+	text := square + " <b>" + Escape(name) + "</b> · " + state
+	for _, l := range lines {
+		if l != "" {
+			text += "\n" + l
+		}
+	}
+	return text
+}
+
+// change quotes the commit subject, taken from the run that the push started.
+func change(runs []store.Run, sha string) string {
+	for _, r := range runs {
+		if r.SHA == sha && r.Event == "push" && r.OnMain() && r.Title != "" {
+			return "<blockquote>" + Escape(r.Title) + "</blockquote>"
+		}
+	}
+	return ""
+}
+
+func commitButton(repo, sha string) Button {
+	return Button{"Commit " + short(sha), "https://github.com/" + sync.Account + "/" + repo + "/commit/" + sha}
+}
+
+// runButton opens the failed or finished run of a commit, or the commit when no run is known.
+func runButton(runs []store.Run, repo, sha string) Button {
+	for _, r := range runs { // newest first
+		if r.SHA == sha && r.OnMain() && r.Done() && r.URL != "" {
+			return Button{"Open run", r.URL}
+		}
+	}
+	return commitButton(repo, sha)
 }
 
 func (n *Notifier) release(r store.Repo, runs []store.Run, s *seen, now time.Time) error {
@@ -123,7 +164,13 @@ func (n *Notifier) release(r store.Repo, runs []store.Run, s *seen, now time.Tim
 		})
 		// The first observation is history, not news.
 		if s.Production != "" && !rolledBack {
-			if err := n.add(Success, "released:"+r.Name+":"+live, fmt.Sprintf("Released: %s runs %s in production\n%s", r.Name, short(live), link), now); err != nil {
+			route := "main ✓ › production ✓"
+			if r.Kind == release.Server {
+				route = "main ✓ › staging ✓ › production ✓"
+			}
+			m := Message{card("🟩", r.Name, "Released", route, change(runs, live)),
+				[]Button{{"Shipwatch", link}, commitButton(r.Name, live)}}
+			if err := n.add(Success, "released:"+r.Name+":"+live, m, now); err != nil {
 				return err
 			}
 		}
@@ -148,11 +195,11 @@ func (n *Notifier) release(r store.Repo, runs []store.Run, s *seen, now time.Tim
 	if now.Sub(s.Since) < hold {
 		return nil
 	}
-	text := fmt.Sprintf("Held: %s %s passed staging, production was not updated\n%s", r.Name, short(r.Main.SHA), link)
+	text := card("🟨", r.Name, "Held", "main ✓ › staging ✓ › production ✗", "Staging passed, production was not updated", change(runs, r.Main.SHA))
 	if state == release.Failed {
-		text = fmt.Sprintf("Failed: the release of %s %s did not succeed%s\n%s", r.Name, short(r.Main.SHA), failedStep(runs, r.Main.SHA), link)
+		text = card("🟥", r.Name, "Release failed", "The release did not succeed"+Escape(failedStep(runs, r.Main.SHA)), change(runs, r.Main.SHA))
 	}
-	return n.add(Release, bad, text, now)
+	return n.add(Release, bad, Message{text, []Button{runButton(runs, r.Name, r.Main.SHA), {"Shipwatch", link}}}, now)
 }
 
 // ci covers repositories without a production version, so one failure never produces N1 and N2.
@@ -170,8 +217,13 @@ func (n *Notifier) ci(r store.Repo, runs []store.Run, s *seen, now time.Time) er
 	if first {
 		return nil
 	}
-	return n.add(CI, "ci:"+r.Name+":"+r.Main.SHA,
-		fmt.Sprintf("CI failed on main: %s %s%s\n%s/repos/%s", r.Name, short(r.Main.SHA), failedStep(runs, r.Main.SHA), n.URL, r.Name), now)
+	detail := ""
+	if step := failedStep(runs, r.Main.SHA); step != "" {
+		detail = "Failed" + Escape(step)
+	}
+	return n.add(CI, "ci:"+r.Name+":"+r.Main.SHA, Message{
+		card("🟥", r.Name, "CI failed on main", detail, change(runs, r.Main.SHA)),
+		[]Button{runButton(runs, r.Name, r.Main.SHA), {"Shipwatch", n.URL + "/repos/" + r.Name}}}, now)
 }
 
 func (n *Notifier) alerts(r store.Repo, s *seen, now time.Time) error {
@@ -190,8 +242,10 @@ func (n *Notifier) alerts(r store.Repo, s *seen, now time.Time) error {
 		if a.Fixed != "" {
 			fixed = "fixed in " + a.Fixed
 		}
-		text := fmt.Sprintf("New %s alert: %s in %s (%s, %s)\n%s", strings.ToUpper(a.Severity), a.Package, r.Name, a.ID, fixed, a.URL)
-		if err := n.add(Alert, fmt.Sprintf("alert:%s:%d", r.Name, a.Number), text, now); err != nil {
+		m := Message{card("🟥", r.Name, "New "+strings.ToUpper(a.Severity)+" alert",
+			"<code>"+Escape(a.Package)+"</code> · "+Escape(a.ID), Escape(strings.ToUpper(fixed[:1])+fixed[1:])),
+			[]Button{{"Advisory", a.URL}, {"All alerts", n.URL + "/alerts"}}}
+		if err := n.add(Alert, fmt.Sprintf("alert:%s:%d", r.Name, a.Number), m, now); err != nil {
 			return err
 		}
 	}

@@ -125,7 +125,7 @@ func TestHeldReleaseSendsExactlyOneMessageAlsoAfterRestart(t *testing.T) {
 	w.pass(3*time.Minute, held)
 	w.start()
 	w.pass(10*time.Minute, held)
-	if len(w.sent) != 1 || !strings.HasPrefix(w.sent[0], "Held: web-shop 2222222") {
+	if len(w.sent) != 1 || !strings.HasPrefix(w.sent[0], "🟨 <b>web-shop</b> · Held\n") {
 		t.Fatal(w.sent)
 	}
 	// The release then succeeds: one message about that, and nothing more.
@@ -134,7 +134,7 @@ func TestHeldReleaseSendsExactlyOneMessageAlsoAfterRestart(t *testing.T) {
 	w.pass(2*time.Minute, done)
 	w.start()
 	w.pass(2*time.Minute, done)
-	if len(w.sent) != 2 || !strings.HasPrefix(w.sent[1], "Released: web-shop runs 2222222") {
+	if len(w.sent) != 2 || !strings.HasPrefix(w.sent[1], "🟩 <b>web-shop</b> · Released\n") {
 		t.Fatal(w.sent)
 	}
 }
@@ -145,7 +145,7 @@ func TestFailedReleaseNamesTheStep(t *testing.T) {
 	failed := func() { w.app(newSHA, oldSHA, oldSHA, "failure") }
 	failed()
 	w.pass(7*time.Minute, failed)
-	if len(w.sent) != 1 || !strings.Contains(w.sent[0], `Failed: the release of web-shop 2222222 did not succeed at "Enforce vulnerability policy"`) {
+	if len(w.sent) != 1 || !strings.Contains(w.sent[0], "Release failed\nThe release did not succeed at &#34;Enforce vulnerability policy&#34;") {
 		t.Fatal(w.sent)
 	}
 }
@@ -229,7 +229,7 @@ func TestMainCIAndNewAlertsSendOnce(t *testing.T) {
 		t.Fatal(len(w.sent), w.sent)
 	}
 	all := strings.Join(w.sent, "\n")
-	if !strings.Contains(all, "CI failed on main: tools 2222222") || !strings.Contains(all, "New CRITICAL alert: newpkg in tools (CVE-2, fixed in 2.0)") {
+	if !strings.Contains(all, "<b>tools</b> · CI failed on main") || !strings.Contains(all, "<b>tools</b> · New CRITICAL alert\n<code>newpkg</code> · CVE-2\nFixed in 2.0") {
 		t.Fatal(w.sent)
 	}
 }
@@ -269,8 +269,34 @@ func TestTurnedOffTypesSendNothing(t *testing.T) {
 func TestErrorsDoNotContainTheToken(t *testing.T) {
 	tg := NewTelegram("SECRET-TOKEN", "1")
 	tg.Base = "http://127.0.0.1:1"
-	err := tg.send(context.Background(), "x")
+	err := tg.send(context.Background(), Message{Text: "x"})
 	if err == nil || strings.Contains(err.Error(), "SECRET-TOKEN") {
 		t.Fatal(err)
+	}
+}
+
+func TestOnlyTheOwnersChatIsAnswered(t *testing.T) {
+	var replies []string
+	srv := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/getUpdates") {
+			fmt.Fprint(rw, `{"ok":true,"result":[{"update_id":7,"message":{"text":"/status","chat":{"id":99}}},`+
+				`{"update_id":8,"message":{"text":"/prs@shipwatch_bot now","chat":{"id":42}}}]}`)
+			return
+		}
+		replies = append(replies, r.PostFormValue("chat_id")+" "+r.PostFormValue("text"))
+		fmt.Fprint(rw, `{"ok":true}`)
+	}))
+	defer srv.Close()
+	tg := NewTelegram("TOKEN", "42")
+	tg.Base = srv.URL
+	offset, err := tg.poll(context.Background(), 0, func(c string) (Message, error) { return Message{Text: c}, nil })
+	if err != nil || offset != 9 || len(replies) != 1 || replies[0] != "42 prs" {
+		t.Fatal(offset, err, replies)
+	}
+}
+
+func TestOldPlainRowsAreEscaped(t *testing.T) {
+	if got := stored("Released: a <b>\nhttps://x").Text; got != "Released: a &lt;b&gt;\nhttps://x" {
+		t.Fatal(got)
 	}
 }

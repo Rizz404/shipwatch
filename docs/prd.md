@@ -126,6 +126,7 @@ Failure rate is the share of completed `main` runs that ended in failure or time
 | N5 | Send each event once, also after a restart. One failure never produces both N1 and N2. |
 | N6 | Each event type can be turned off in the configuration. |
 | N7 | A first start with an empty database sends nothing about events that already happened. |
+| N8 | The bot answers `/status`, `/prs`, and `/alerts`, and suggests them after `/`. It only answers the configured chat. |
 
 ### Access
 
