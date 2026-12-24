@@ -180,6 +180,13 @@ func TestOwnerSeesEverythingAndTitlesAreEscaped(t *testing.T) {
 	}
 }
 
+func TestPagesAreNeitherCachedNorRewritten(t *testing.T) {
+	f := newFixture(t)
+	if got := f.do("GET", "/", nil, nil).Header().Get("Cache-Control"); got != "no-store, no-transform" {
+		t.Error(got)
+	}
+}
+
 func TestPauseStopsTheRefresh(t *testing.T) {
 	f := newFixture(t)
 	live := f.do("GET", "/pulls?author=dependabot", nil, nil).Body.String()
