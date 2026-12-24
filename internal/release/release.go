@@ -46,6 +46,7 @@ type Run struct {
 	Path, Event, Branch, SHA, Status, Conclusion string
 	Number, Attempt                              int
 	Updated                                      time.Time
+	NoDelivery                                   bool // succeeded without delivering: the commit does not affect the application
 }
 
 func (r Run) Done() bool { return r.Status == "completed" }
@@ -102,7 +103,7 @@ func Decide(f Facts, now time.Time) State {
 				latest = r
 			}
 		}
-		if (releases || r.Path == RollbackWorkflow) && r.Done() && r.Conclusion == "success" &&
+		if (releases && !r.NoDelivery || r.Path == RollbackWorkflow) && r.Done() && r.Conclusion == "success" &&
 			(change == nil || r.Updated.After(change.Updated)) {
 			change = r
 		}
@@ -114,6 +115,10 @@ func Decide(f Facts, now time.Time) State {
 		if fresh(f.Staging, ServerLimit) && f.Staging.SHA == f.Main.SHA {
 			return Held
 		}
+	}
+	// Production still runs the newest commit that affects the application.
+	if latest != nil && latest.NoDelivery {
+		return UpToDate
 	}
 	if latest != nil && latest.Conclusion != "success" {
 		return Failed

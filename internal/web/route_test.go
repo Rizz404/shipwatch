@@ -8,16 +8,20 @@ import (
 )
 
 func TestRoute(t *testing.T) {
-	main, live := Commit{Short: "bbb"}, Commit{Short: "aaa"}
-	draw := func(state release.State, server bool, behind string) string {
+	main := Commit{Short: "bbb"}
+	draw := func(state release.State, server bool, behind string, live ...Commit) string {
 		var out []string
-		for _, s := range route(state, server, main, live, behind) {
+		if len(live) == 0 {
+			live = []Commit{{Short: "aaa"}}
+		}
+		for _, s := range route(state, server, main, live[0], behind) {
 			out = append(out, s.Name+":"+s.Word+":"+s.Class+":"+s.Leg)
 		}
 		return strings.Join(out, " ")
 	}
 	for name, c := range map[string]struct{ got, want string }{
-		"up to date":         {draw(release.UpToDate, true, "0 commits"), "main:newest commit:done:done staging:passed:done:done production:runs main:done:"},
+		"up to date":         {draw(release.UpToDate, true, "0 commits", main), "main:newest commit:done:done staging:passed:done:done production:runs main:done:"},
+		"no release needed":  {draw(release.UpToDate, true, "1 commit"), "main:newest commit:done:done staging:not needed:done:done production:up to date:done:"},
 		"held":               {draw(release.Held, true, "2 commits"), "main:newest commit:done:done staging:passed:done:broken production:2 commits behind:stopped:"},
 		"releasing":          {draw(release.Releasing, true, ""), "main:newest commit:done:moving staging:releasing:moving: production:waiting:unknown:"},
 		"failed":             {draw(release.Failed, true, ""), "main:newest commit:done:failed staging:release failed:failed: production:not updated:unknown:"},

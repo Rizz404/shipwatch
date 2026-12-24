@@ -18,6 +18,12 @@ func release(sha, status, conclusion string, ago int) Run {
 	return run(ReleaseWorkflow, "push", sha, status, conclusion, ago)
 }
 
+func skipped(sha string, ago int) Run {
+	r := release(sha, "completed", "success", ago)
+	r.NoDelivery = true
+	return r
+}
+
 func TestDecide(t *testing.T) {
 	const main, old = "bbbb", "aaaa"
 	server := Facts{Kind: Server, Main: version(main), Production: version(old), Staging: version(old)}
@@ -52,6 +58,11 @@ func TestDecide(t *testing.T) {
 		{"release after rollback", with(func(f *Facts) {
 			f.Runs = []Run{release(main, "completed", "success", 0), run(RollbackWorkflow, "workflow_dispatch", main, "completed", "success", 5)}
 		}), Behind},
+		{"commit without a release", with(func(f *Facts) { f.Runs = []Run{skipped(main, 1)} }), UpToDate},
+		{"commit without a release does not undo a rollback", with(func(f *Facts) {
+			f.Runs = []Run{release(old, "completed", "success", 9), run(RollbackWorkflow, "workflow_dispatch", old, "completed", "success", 5), skipped(main, 1)}
+		}), RolledBack},
+		{"skipped run of an older commit says nothing about main", with(func(f *Facts) { f.Runs = []Run{skipped(old, 1)} }), Behind},
 		{"held", with(func(f *Facts) { f.Staging = version(main); f.Runs = []Run{release(main, "completed", "failure", 1)} }), Held},
 		{"old staging data is not held", with(func(f *Facts) { f.Staging = Version{main, now.Add(-time.Hour)} }), Behind},
 		{"failed", with(func(f *Facts) { f.Runs = []Run{release(main, "completed", "failure", 1)} }), Failed},

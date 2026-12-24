@@ -44,12 +44,14 @@ Each application has exactly one state. `main` is the newest commit on the main 
 | State | Rule | Needs action |
 | --- | --- | --- |
 | **Unknown** | The production version is missing or its source is out of date | Yes |
-| **Up to date** | Production runs `main` | No |
+| **Up to date** | Production runs `main`, or the newest commit needs no release (see below) | No |
 | **Releasing** | A release or promotion run for `main` is queued or running | No |
 | **Rolled back** | The newest successful production change was a rollback | Yes |
 | **Held** | Staging runs `main`, production does not | Yes |
 | **Failed** | The release run for `main` finished without success | Yes |
 | **Behind** | None of the above | Yes |
+
+A commit that does not affect the application is merged without a release: the CI run on `main` succeeds with its `Delivery` job skipped. For such a run the state is **Up to date**, with a note, although production does not run `main`. The run is not a production change, so **Rolled back** and **Held** still take precedence.
 
 `lrc-translate` #66 would have been **Held**. Vercel has no staging stage here, so `my-own-portfolio` cannot be Held or Rolled back.
 
@@ -108,7 +110,7 @@ Each application has exactly one state. `main` is the newest commit on the main 
 | H2 | Chart weekly median duration and failure rate per repository. |
 | H3 | Give each chart a text or table equivalent. |
 
-Failure rate is the share of completed `main` runs that ended in failure or timeout. Cancelled runs are left out. GitHub lists only the latest attempt of a run, so a run that passed after a rerun counts as a success and is also counted as "needed a rerun".
+Failure rate is the share of completed `main` runs that ended in failure or timeout. Cancelled runs are left out, and so are runs that skipped delivery on purpose, which also do not count towards the duration. GitHub lists only the latest attempt of a run, so a run that passed after a rerun counts as a success and is also counted as "needed a rerun".
 
 ### Notifications
 

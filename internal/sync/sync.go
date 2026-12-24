@@ -26,7 +26,7 @@ const (
 	historyDays  = 90
 	alertEvery   = 15 * time.Minute
 	tagEvery     = time.Hour
-	detailedRuns = 30 // newest runs that get job and step names
+	detailedRuns = 30 // newest runs that get job and step names; also the delivery checks per pass
 	dependabot   = "dependabot[bot]"
 )
 
@@ -148,7 +148,7 @@ func (s *Syncer) load(ctx context.Context, r *store.Repo) error {
 	if err := s.loadPulls(ctx, base, r, main, runs); err != nil {
 		return err
 	}
-	detailErr := s.details(ctx, base, runs)
+	detailErr := s.details(ctx, base, r.Kind, runs)
 	if err := s.saveRuns(r.Name, runs); err != nil {
 		return err
 	}
@@ -195,7 +195,8 @@ func (rs *runSet) add(list []apiRun) {
 		old := rs.all[a.ID]
 		rs.all[a.ID] = store.Run{
 			Run: release.Run{WorkflowID: a.WorkflowID, Path: path, Event: a.Event, Branch: a.HeadBranch, SHA: a.HeadSHA,
-				Status: a.Status, Conclusion: a.Conclusion, Number: a.RunNumber, Attempt: a.RunAttempt, Updated: a.UpdatedAt},
+				Status: a.Status, Conclusion: a.Conclusion, Number: a.RunNumber, Attempt: a.RunAttempt, Updated: a.UpdatedAt,
+				NoDelivery: old.NoDelivery && old.Attempt == a.RunAttempt},
 			ID: a.ID, Name: a.Name, Title: a.DisplayTitle, URL: a.HTMLURL, Created: a.CreatedAt, Started: a.StartedAt,
 			Job: old.Job, Step: old.Step, DetailAttempt: old.DetailAttempt,
 		}
@@ -271,16 +272,24 @@ func (s *Syncer) saveRuns(repo string, rs *runSet) error {
 	return s.Store.SaveRuns(repo, changed)
 }
 
-// details adds the job and step names of running and failed runs.
-func (s *Syncer) details(ctx context.Context, base string, rs *runSet) error {
+// details adds the job and step names of running and failed runs, and finds the
+// release runs of a server application that succeeded without delivering.
+func (s *Syncer) details(ctx context.Context, base string, kind release.Kind, rs *runSet) error {
 	recent := make([]store.Run, 0, len(rs.all))
 	for _, r := range rs.all {
 		recent = append(recent, r)
 	}
 	slices.SortFunc(recent, func(a, b store.Run) int { return b.Created.Compare(a.Created) })
-	for _, run := range recent[:min(detailedRuns, len(recent))] {
-		failed := run.Failed() && run.DetailAttempt != run.Attempt
-		if run.Status != "in_progress" && !failed {
+	checked := 0
+	for i, run := range recent {
+		named := i < detailedRuns && (run.Status == "in_progress" || run.Failed() && run.DetailAttempt != run.Attempt)
+		// Older history is checked a few runs per pass, so a new database also gets it right.
+		delivery := kind == release.Server && checked < detailedRuns && run.Path == release.ReleaseWorkflow &&
+			run.Event == "push" && run.Branch == "main" && run.Conclusion == "success" && run.DetailAttempt != run.Attempt
+		if delivery {
+			checked++
+		}
+		if !named && !delivery {
 			continue
 		}
 		var out struct {
@@ -298,7 +307,12 @@ func (s *Syncer) details(ctx context.Context, base string, rs *runSet) error {
 			return err
 		}
 		run.Job, run.Step = "", ""
+		run.NoDelivery = false
 		for _, j := range out.Jobs {
+			// The calling job keeps its own name only when it is skipped as a whole.
+			if run.Conclusion == "success" && j.Name == "Delivery" && j.Conclusion == "skipped" {
+				run.NoDelivery = true
+			}
 			if run.Failed() && (j.Conclusion == "failure" || j.Conclusion == "timed_out") {
 				run.Job = j.Name
 				for _, st := range j.Steps {

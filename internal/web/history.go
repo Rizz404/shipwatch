@@ -85,7 +85,8 @@ func bars(values []int64) []Bar {
 	return out
 }
 
-// history counts completed main runs per week. Cancelled and skipped runs are left out.
+// history counts completed main runs per week. Cancelled and skipped runs, and runs that
+// delivered nothing on purpose, are left out.
 func history(name string, runs []store.Run, now time.Time) RepoHistory {
 	h := RepoHistory{Name: name}
 	first := weekStart(now).AddDate(0, 0, -7*(historyWeeks-1))
@@ -95,7 +96,7 @@ func history(name string, runs []store.Run, now time.Time) RepoHistory {
 		h.Weeks[i].Label = first.AddDate(0, 0, 7*i).Format("2 Jan")
 	}
 	for _, r := range runs {
-		if !r.OnMain() || !r.Done() || r.Conclusion == "cancelled" || r.Conclusion == "skipped" || r.Created.Before(first) {
+		if !r.OnMain() || !r.Done() || r.Conclusion == "cancelled" || r.Conclusion == "skipped" || r.NoDelivery || r.Created.Before(first) {
 			continue
 		}
 		i := int(weekStart(r.Created).Sub(first) / (7 * 24 * time.Hour))
