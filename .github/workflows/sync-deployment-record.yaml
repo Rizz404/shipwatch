@@ -1,0 +1,42 @@
+name: Synchronize deployment record
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        required: true
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+  actions: read
+  attestations: read
+  id-token: write
+
+concurrency:
+  group: platform-cd
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  status:
+    if: github.ref == 'refs/heads/main'
+    uses: Rizz404/platform-workflows/.github/workflows/deploy.yaml@4c5795c4bcbe34bddd3390ca26895c87e2763bad # v0.8.2
+    with:
+      operation: status
+      target: ${{ inputs.target }}
+    secrets:
+      CD_SSH_KEY: ${{ secrets.CD_SSH_KEY }}
+      CD_KNOWN_HOSTS: ${{ secrets.CD_KNOWN_HOSTS }}
+
+  record:
+    needs: status
+    if: needs.status.result == 'success'
+    uses: Rizz404/platform-workflows/.github/workflows/deployment-record.yaml@4c5795c4bcbe34bddd3390ca26895c87e2763bad # v0.8.2
+    with:
+      evidence: ${{ needs.status.outputs.evidence }}
+    secrets:
+      CD_APP_PRIVATE_KEY: ${{ secrets.CD_APP_PRIVATE_KEY }}

@@ -9,7 +9,22 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'platform-cd' }}
+  cancel-in-progress: false
+  queue: max
+
 jobs:
+  plan:
+    name: PR validation plan
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: Rizz404/platform-workflows/.github/workflows/pr-plan.yaml@4c5795c4bcbe34bddd3390ca26895c87e2763bad # v0.8.2
+    with:
+      force-full: false
+      fast-paths: '["[A-Z]+\\.md","docs/[^/]+\\.md"]'
+
   backend:
     name: Backend
     uses: Rizz404/platform-workflows/.github/workflows/ci-go.yaml@4c5795c4bcbe34bddd3390ca26895c87e2763bad # v0.8.2
@@ -18,19 +33,62 @@ jobs:
 
   source-security:
     name: Source Security
+    permissions:
+      contents: read
     uses: Rizz404/platform-workflows/.github/workflows/source-security.yaml@4c5795c4bcbe34bddd3390ca26895c87e2763bad # v0.8.2
 
+  container:
+    name: Container
+    needs: [plan, backend, source-security]
+    if: >-
+      ${{ !cancelled() && needs.backend.result == 'success' && needs.source-security.result == 'success' &&
+          ((github.event_name == 'pull_request' && needs.plan.result == 'success' && needs.plan.outputs.container-required == 'true') ||
+           (github.event_name != 'pull_request' && needs.plan.result == 'skipped')) }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    uses: Rizz404/platform-workflows/.github/workflows/container-release.yaml@4c5795c4bcbe34bddd3390ca26895c87e2763bad # v0.8.2
+    with:
+      registry-username: ${{ vars.DOCKERHUB_USERNAME }}
+      image-name: docker.io/rizz404/shipwatch
+      context: .
+      dockerfile: Dockerfile
+      container-port: 8080
+      health-path: /healthz
+      publish: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    secrets:
+      registry-token: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.DOCKERHUB_TOKEN || '' }}
+
   test:
-    name: Build and Test / Required validation
-    needs: [backend, source-security]
+    name: Build and Test
+    needs: [plan, backend, source-security, container]
     if: ${{ always() }}
-    runs-on: ubuntu-24.04
     permissions: {}
-    steps:
-      - name: Verify required checks
-        env:
-          BACKEND: ${{ needs.backend.result }}
-          SECURITY: ${{ needs.source-security.result }}
-        run: |
-          test "$BACKEND" = success
-          test "$SECURITY" = success
+    uses: Rizz404/platform-workflows/.github/workflows/ci-gate.yaml@4c5795c4bcbe34bddd3390ca26895c87e2763bad # v0.8.2
+    with:
+      language-results: '["${{ needs.backend.result }}"]'
+      security-result: ${{ needs.source-security.result }}
+      plan-result: ${{ needs.plan.result }}
+      container-required: ${{ needs.plan.outputs.container-required }}
+      container-result: ${{ needs.container.result }}
+
+  delivery:
+    name: Delivery
+    needs: [container, test]
+    if: >-
+      ${{ !cancelled() &&
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' &&
+          needs.container.result == 'success' &&
+          needs.test.result == 'success' }}
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
+      id-token: write
+    uses: Rizz404/platform-workflows/.github/workflows/delivery.yaml@4c5795c4bcbe34bddd3390ca26895c87e2763bad # v0.8.2
+    with:
+      policy: ci-only
+      metadata: ${{ needs.container.outputs.metadata }}
+      records: false
