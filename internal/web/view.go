@@ -107,7 +107,8 @@ type RepoView struct {
 	BlockedPulls int
 }
 
-// version compares tag names such as v0.8.2.
+// version compares tag names such as v0.8.2. A pre-release suffix is not ranked:
+// v0.10.0-rc.1 counts as v0.10.0.
 func version(tag string) [3]int {
 	var v [3]int
 	for i, part := range strings.SplitN(strings.TrimPrefix(tag, "v"), ".", 3) {
