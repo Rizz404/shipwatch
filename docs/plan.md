@@ -20,13 +20,13 @@ The owner confirmed these on 24 December 2026.
 
 Load data from GitHub and work out release states. No pages yet.
 
-- [ ] Repository on GitHub with branch rules and CI from `platform-workflows`
-- [ ] Configuration, storage, and the 90-day retention job
-- [ ] GitHub client with `ETag`, paging, and rate limit handling
-- [ ] Sync for commits, runs, jobs, pull requests, alerts, workflow versions, and Vercel
-- [ ] Reader for `status.json`, using a sample file
-- [ ] Release rules
-- [ ] `shipwatch status` command that prints the result
+- [x] Repository on GitHub with branch rules and CI from `platform-workflows`
+- [x] Configuration, storage, and the 90-day retention job
+- [x] GitHub client with `ETag`, paging, and rate limit handling
+- [x] Sync for commits, runs, jobs, pull requests, alerts, workflow versions, and Vercel
+- [x] Reader for `status.json`, using a sample file
+- [x] Release rules
+- [x] `shipwatch status` command that prints the result
 
 **Covers:** H1, S2, W1, W2, data for the rest.
 **Done when:** the command matches GitHub for all ten repositories, a second run mostly receives `304`, and tests cover every release state, including a replay of `lrc-translate` #66 as Held.

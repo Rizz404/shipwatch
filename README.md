@@ -2,7 +2,7 @@
 
 A read-only dashboard that shows what is running in production, whether it is behind `main`, and what is blocking the next release.
 
-> **Status: planning.** This repository contains documents only. Nothing described here is built yet.
+> **Status: in development.** See the [implementation plan](docs/plan.md).
 
 ## Why
 
