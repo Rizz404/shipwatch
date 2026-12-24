@@ -27,3 +27,9 @@ services:
         max-file: "3"
 volumes:
   data: {}
+networks:
+  default:
+    ipam:
+      config:
+        # A small fixed range: the server's default pools are used up (ADR-012).
+        - subnet: 10.231.90.0/28
