@@ -68,6 +68,21 @@ Shipwatch uses the same delivery path as the other server applications: CI, imag
 
 The container has a volume for the database and a read-only mount of `/var/lib/platform-status`.
 
+### Flash release
+
+For a change you are completely sure of, label the pull request and merge it without waiting for its checks:
+
+```sh
+gh pr edit <number> --add-label flash
+gh pr merge <number> --squash --admin
+```
+
+This skips the smoke test and staging and goes straight to production. The image scan runs beside the deployment: if it fails, the release is already live, so fix it or run **Rollback production**. The tests, the secret scan, the backup, and the health check on the server still run. If the new version is unhealthy, the server restores the previous image, but production can be down for a few minutes.
+
+The normal path is used instead when the change touches a migration, schema, or SQL file, when an earlier change has not reached production, or when the run is a re-run. Do not use it for authentication or payment changes. Staging keeps its old version until the next normal release.
+
+The cache schema lives in `internal/store/store.go`, which this check does not recognise. Use the normal path when you change it.
+
 ### On the server
 
 | Path | Content |
