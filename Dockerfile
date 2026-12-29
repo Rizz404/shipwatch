@@ -1,3 +1,4 @@
+# Keep the Go version equal to go-version in .github/workflows/ci.yaml, which compiles the released binary.
 FROM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -5,8 +6,12 @@ RUN go mod download && go mod verify
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/shipwatch .
 
+# CI replaces this stage with the binary compiled on the runner.
+FROM scratch AS binaries
+COPY --from=build /out/shipwatch /
+
 FROM docker.io/library/alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
-COPY --from=build /out/shipwatch /usr/local/bin/shipwatch
+COPY --from=binaries /shipwatch /usr/local/bin/shipwatch
 # After the application file, so a new build also refreshes a stale cached upgrade (ADR-008).
 RUN apk upgrade --no-cache \
     && apk add --no-cache ca-certificates tzdata \
