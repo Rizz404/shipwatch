@@ -71,7 +71,7 @@ type Facts struct {
 	Runs                      []Run
 }
 
-// Decide returns the release state. Rules are checked from top to bottom (see docs/prd.md).
+// Decide returns the release state. Rules are checked from top to bottom (see docs/PRD.md).
 func Decide(f Facts, now time.Time) State {
 	if f.Kind == Platform {
 		return ""

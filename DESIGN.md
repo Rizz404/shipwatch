@@ -157,18 +157,18 @@ Spacing: xs 0.25rem, sm 0.5rem, md 0.75rem, lg 1rem, xl 1.5rem, 2xl 2rem
 Radius: plate 6px, control 8px, panel 12px
 North Star: "Rambu Jalan"
 Rules:
-- The Healthy Green Rule. Green means healthy.
-- The Word First Rule. Status is never shown by color alone.
+- The Healthy Green Rule. Hijau berarti sehat.
+- The Word First Rule. Status tidak pernah ditunjukkan dengan warna saja.
 Don't:
-- Don't use green for anything but a healthy state.
-- Don't build a grid of status cards with colored dots.
-- Don't show unknown data as healthy.
-- Don't add drop shadows to panels or controls.
-- Don't animate anything that is not in progress.
+- Jangan pakai hijau selain untuk state sehat.
+- Jangan membuat grid kartu status dengan titik berwarna.
+- Jangan tampilkan data unknown sebagai sehat.
+- Jangan menambah drop shadow pada panel atau control.
+- Jangan menganimasikan apa pun yang tidak sedang berproses.
 Do:
-- Do put anything that needs action first, and keep healthy items quiet.
-- Do write the state in words and link to where it is fixed.
-- Do label old or missing data as out of date or unknown.
-- Do use a 3px `focus` outline with 2px offset, yellow on the header.
-- Do keep the reduced-motion and forced-colors rules for new components.
-Full: .impeccable/design-full.md (read a section when you need its detail)
+- Taruh yang perlu tindakan lebih dulu, dan biarkan item sehat tetap tenang.
+- Tulis state dengan kata dan tautkan ke tempat memperbaikinya.
+- Beri label out of date atau unknown pada data lama atau hilang.
+- Pakai outline `focus` 3px dengan offset 2px, kuning di header.
+- Pertahankan aturan reduced-motion dan forced-colors untuk komponen baru.
+Full: .impeccable/design-full.md (baca bagiannya saat butuh detail)

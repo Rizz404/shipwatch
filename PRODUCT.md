@@ -1,49 +1,49 @@
 # Product
 
-Who Shipwatch is for and how it should behave. Testable requirements are in the [PRD](docs/prd.md).
+Untuk siapa Shipwatch dan bagaimana ia harus berperilaku. Persyaratan yang bisa diuji ada di [PRD](docs/PRD.md).
 
 ## Users
 
-| User | Needs | Access |
+| Pengguna | Kebutuhan | Akses |
 | --- | --- | --- |
-| **Owner**, who runs all the repositories alone | Know within a minute whether anything needs attention, from a laptop or a phone | Signed in |
-| **Visitor**, such as a recruiter or another developer | Understand how the projects are released and see that it works | Public page |
+| **Owner** (pemilik), yang menjalankan semua repository sendirian | Tahu dalam semenit apakah ada yang perlu perhatian, dari laptop atau ponsel | Login |
+| **Visitor** (pengunjung), misalnya recruiter atau developer lain | Memahami bagaimana proyek-proyeknya dirilis dan melihat bahwa itu berjalan | Halaman publik |
 
-The owner comes first. When the two conflict, the daily tool wins over the showcase.
+Pemilik didahulukan. Jika keduanya bertentangan, alat harian menang atas etalase.
 
 ## Purpose
 
-Answer three questions, in this order:
+Menjawab tiga pertanyaan, sesuai urutan ini:
 
-1. Is everything on `main` running in production?
-2. If not, what is stopping it?
-3. What will block the next release?
+1. Apakah semua yang ada di `main` sudah berjalan di production?
+2. Jika belum, apa yang menghentikannya?
+3. Apa yang akan menghalangi release berikutnya?
 
 ## Positioning
 
-Shipwatch connects information that already exists. It does not replace the tools that own it.
+Shipwatch menghubungkan informasi yang sudah ada. Ia tidak menggantikan alat yang memilikinya.
 
-| Question | Tool |
+| Pertanyaan | Alat |
 | --- | --- |
-| What does the log say? | GitHub Actions |
-| Is the server healthy? | Grafana |
-| Does the website answer? | uptime-monitor |
-| Did my change ship, and if not, why? | **Shipwatch** |
+| Apa isi lognya? | GitHub Actions |
+| Apakah server sehat? | Grafana |
+| Apakah situsnya menjawab? | uptime-monitor |
+| Apakah perubahanku sudah rilis, dan jika belum, kenapa? | **Shipwatch** |
 
 ## Principles
 
-1. **Problems first.** Anything that needs action is at the top. Healthy items stay quiet.
-2. **Say what is unknown.** Old or missing data is labelled, never shown as healthy.
-3. **Every problem links to where it is fixed**, usually a GitHub run or pull request.
-4. **Look, do not touch.** Shipwatch cannot deploy, roll back, merge, or rerun.
-5. **Private by default.** If the visibility of something is uncertain, visitors do not see it.
-6. **Few messages.** A notification is worth sending only if it could change what the owner does next.
+1. **Masalah lebih dulu.** Yang perlu tindakan ada di atas. Yang sehat tetap tenang.
+2. **Katakan apa yang tidak diketahui.** Data lama atau hilang diberi label, tidak pernah ditampilkan sehat.
+3. **Setiap masalah menaut ke tempat memperbaikinya**, biasanya run atau pull request di GitHub.
+4. **Lihat, jangan sentuh.** Shipwatch tidak bisa deploy, rollback, merge, atau rerun.
+5. **Private secara default.** Jika visibilitas sesuatu tidak pasti, pengunjung tidak melihatnya.
+6. **Sedikit pesan.** Notifikasi hanya layak dikirim jika bisa mengubah tindakan pemilik berikutnya.
 
 ## Voice
 
-Plain and specific. Name the thing, the state, and the reason.
+Lugas dan spesifik. Sebut bendanya, state-nya, dan alasannya. Teks antarmuka memakai bahasa Inggris.
 
-| Write | Avoid |
+| Tulis | Hindari |
 | --- | --- |
 | Held: staging passed, production was not updated | Deployment error |
 | Last updated 14 minutes ago | Data may be outdated |
@@ -51,11 +51,11 @@ Plain and specific. Name the thing, the state, and the reason.
 
 ## Accessibility
 
-- Status is never shown by color alone. It always has text.
-- All pages work with a keyboard and at 200% zoom.
-- Charts have a text or table equivalent.
-- Motion respects the reduced-motion setting.
+- Status tidak pernah ditunjukkan dengan warna saja. Selalu ada teks.
+- Semua halaman bisa dipakai dengan keyboard dan pada zoom 200%.
+- Grafik punya padanan teks atau tabel.
+- Gerak mengikuti pengaturan reduced motion.
 
 ## Visual design
 
-Highway wayfinding in charcoal, chosen by the owner. A release is drawn as a route that shows where it stopped. Tokens and components are in [DESIGN.md](DESIGN.md).
+Highway wayfinding bertema charcoal, dipilih pemilik. Sebuah release digambar sebagai rute yang menunjukkan di mana ia berhenti. Token dan komponen ada di [DESIGN.md](DESIGN.md).
