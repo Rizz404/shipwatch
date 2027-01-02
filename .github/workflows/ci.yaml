@@ -21,7 +21,7 @@ jobs:
       contents: read
       actions: read
       pull-requests: read
-    uses: Rizz404/platform-workflows/.github/workflows/pr-plan.yaml@462f9de079de58e51653a16e176cb02d95b112e4 # v0.14.0
+    uses: Rizz404/platform-workflows/.github/workflows/pr-plan.yaml@30646228f44f33f072e8aca2b3bb416b92f726b4 # v0.15.0
     with:
       force-full: false
       flash-label: flash
@@ -33,7 +33,7 @@ jobs:
     name: Backend
     needs: plan
     if: ${{ !cancelled() }}
-    uses: Rizz404/platform-workflows/.github/workflows/ci-go.yaml@462f9de079de58e51653a16e176cb02d95b112e4 # v0.14.0
+    uses: Rizz404/platform-workflows/.github/workflows/ci-go.yaml@30646228f44f33f072e8aca2b3bb416b92f726b4 # v0.15.0
     with:
       skip: ${{ needs.plan.result == 'success' && needs.plan.outputs.app-changed == 'false' }}
       go-version: "1.27.5"
@@ -44,7 +44,7 @@ jobs:
     if: ${{ !cancelled() }}
     permissions:
       contents: read
-    uses: Rizz404/platform-workflows/.github/workflows/source-security.yaml@462f9de079de58e51653a16e176cb02d95b112e4 # v0.14.0
+    uses: Rizz404/platform-workflows/.github/workflows/source-security.yaml@30646228f44f33f072e8aca2b3bb416b92f726b4 # v0.15.0
     with:
       secrets-only: ${{ needs.plan.result == 'success' && needs.plan.outputs.app-changed == 'false' }}
 
@@ -59,7 +59,7 @@ jobs:
       contents: read
       id-token: write
       attestations: write
-    uses: Rizz404/platform-workflows/.github/workflows/container-release.yaml@462f9de079de58e51653a16e176cb02d95b112e4 # v0.14.0
+    uses: Rizz404/platform-workflows/.github/workflows/container-release.yaml@30646228f44f33f072e8aca2b3bb416b92f726b4 # v0.15.0
     with:
       registry-username: ${{ vars.DOCKERHUB_USERNAME }}
       image-name: docker.io/rizz404/shipwatch
@@ -79,7 +79,7 @@ jobs:
     needs: [plan, backend, source-security, container]
     if: ${{ always() }}
     permissions: {}
-    uses: Rizz404/platform-workflows/.github/workflows/ci-gate.yaml@462f9de079de58e51653a16e176cb02d95b112e4 # v0.14.0
+    uses: Rizz404/platform-workflows/.github/workflows/ci-gate.yaml@30646228f44f33f072e8aca2b3bb416b92f726b4 # v0.15.0
     with:
       language-results: '["${{ needs.backend.result }}"]'
       security-result: ${{ needs.source-security.result }}
@@ -95,7 +95,7 @@ jobs:
     if: ${{ !cancelled() && needs.container.result == 'success' && needs.plan.outputs.flash == 'true' }}
     permissions:
       contents: read
-    uses: Rizz404/platform-workflows/.github/workflows/image-scan.yaml@462f9de079de58e51653a16e176cb02d95b112e4 # v0.14.0
+    uses: Rizz404/platform-workflows/.github/workflows/image-scan.yaml@30646228f44f33f072e8aca2b3bb416b92f726b4 # v0.15.0
     with:
       image: ${{ needs.container.outputs.image-digest }}
 
@@ -113,7 +113,7 @@ jobs:
       actions: read
       attestations: read
       id-token: write
-    uses: Rizz404/platform-workflows/.github/workflows/delivery.yaml@462f9de079de58e51653a16e176cb02d95b112e4 # v0.14.0
+    uses: Rizz404/platform-workflows/.github/workflows/delivery.yaml@30646228f44f33f072e8aca2b3bb416b92f726b4 # v0.15.0
     with:
       policy: automatic
       flash: ${{ needs.plan.outputs.flash == 'true' }}
